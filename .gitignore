@@ -1,0 +1,24 @@
+# Dependencies and build output
+node_modules/
+dist/
+build/
+coverage/
+.output/
+.nitro/
+.tanstack/
+.vite/
+.vercel/
+.netlify/
+
+# Local workspace metadata and sandbox-only project notes
+.arena/
+.grok/
+/AGENTS.md
+/attachments/
+/startup.sh
+.node_modules.lock
+
+# Local environment files. Keep the safe, placeholder-only template tracked.
+.env
+.env.*
+!.env.example
