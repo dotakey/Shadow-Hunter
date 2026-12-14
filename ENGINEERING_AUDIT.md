@@ -13,7 +13,7 @@
 - **Server / optional capabilities:** Nitro middleware, Better Auth/PGLite/Kysely and supporting helpers in `server/` and `src/lib/`; auth/database are disabled by default for the shipped game.
 - **Assets:** small PWA install assets and favicon in `public/`; no large raster game art/audio bundles are present.
 - **Deployment:** Nitro Vercel default, with explicit Netlify and Cloudflare Pages build scripts/configuration. CI uses Node 22.
-- **Repository inventory:** 200 tracked files at audit start; most are application source, scripts/tests, deployment configuration and retained `.grok/` project references. Three new game test/support files are included with this audit, for 203 tracked files after commit.
+- **Repository inventory:** 200 tracked files at audit start; most are application source, scripts/tests, deployment configuration and retained `.grok/` project references. Three new game test/support files plus this audit log are included with this audit, for 204 tracked files after commit.
 
 ## Findings and disposition
 
