@@ -1,0 +1,57 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build / output
+dist/
+.vercel/
+.netlify/
+.wrangler/
+.output/
+.nitro/
+.tanstack/
+build/
+out/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.keystore
+
+# Logs & debug
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Test / coverage
+coverage/
+.nyc_output/
+
+# Local tooling
+.cache/
+*.tsbuildinfo
+.node_modules.lock
+
+# Artifacts that should not ship
+artifacts/
+attachments/
+screenshots/*.png
+screenshots/*.jpg
+!screenshots/.gitkeep
