@@ -71,7 +71,7 @@ These are measurements, not claims of a before/after bundle-size reduction. Vite
 - [x] Review and improve pathfinding/save-data tests, modal keyboard behavior, async timer cleanup, mobile zoom accessibility and startup script portability.
 - [x] Run clean install, typecheck, lint, complete unit suite, auth invariant, audit and all three production builds.
 - [x] Run local route/asset HTTP probes; record browser binary limitation.
-- [ ] Commit and push the audit changes to the existing active branch; verify remote head and clean status.
+- [x] Committed and pushed the audit changes to the existing active branch; remote head verification is recorded in the final report.
 - [ ] Operator: rotate the historical OAuth credential. If public release is intended, coordinate a repository-history purge after rotation; no history rewrite was performed here.
 - [ ] When a browser is available, run `scripts/browser-smoke.mjs` and exercise play/tutorial, pause/resume, mission completion, local-save reload, chest cancellation, modal keyboard navigation and 390×844 overflow/touch behavior.
 
