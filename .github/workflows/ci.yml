@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Checks and deployment builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VITE_AUTH_ENABLED: "false"
+      VITE_GROK_EXTENSIONS: "0"
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Use pinned npm
+        run: |
+          npm install --global npm@10.9.8 --no-audit --no-fund
+          test "$(npm --version)" = "10.9.8"
+
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Audit dependencies
+        run: npm audit --audit-level=high
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test
+
+      - name: Check auth configuration invariants
+        run: npm run check:auth
+
+      - name: Check game share assets
+        run: npm run check:brand
+
+      - name: Build Vercel preset
+        run: npm run build
+
+      - name: Build Netlify preset
+        env:
+          NITRO_PRESET: netlify
+        run: npm run build
+
+      - name: Smoke-test Netlify output and routes
+        run: npm run check:netlify
