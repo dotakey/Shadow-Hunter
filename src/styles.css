@@ -44,6 +44,12 @@
   button:disabled {
     cursor: default;
   }
+
+  button:focus-visible,
+  [role="button"]:focus-visible {
+    outline: 2px solid var(--color-sand);
+    outline-offset: 2px;
+  }
 }
 
 .font-display {

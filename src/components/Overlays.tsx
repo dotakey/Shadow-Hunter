@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Award,
   Check,
@@ -64,43 +64,114 @@ const ModalShell: React.FC<ShellProps> = ({
   onClose,
   rightSlot,
   children,
-}) => (
-  <div
-    className="fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-ink/80 p-2 sm:p-4"
-    onClick={onClose}
-  >
+}) => {
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  useEffect(() => {
+    const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    const focusableElements = () =>
+      Array.from(
+        dialog.querySelectorAll<HTMLElement>(
+          'button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((element) => element.getClientRects().length > 0);
+
+    (focusableElements()[0] ?? dialog).focus();
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onCloseRef.current();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+
+      const focusable = focusableElements();
+      if (focusable.length === 0) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (
+        event.shiftKey &&
+        (document.activeElement === first ||
+          document.activeElement === dialog ||
+          !dialog.contains(document.activeElement))
+      ) {
+        event.preventDefault();
+        last.focus();
+      } else if (
+        !event.shiftKey &&
+        (document.activeElement === last ||
+          document.activeElement === dialog ||
+          !dialog.contains(document.activeElement))
+      ) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      previouslyFocused?.focus();
+    };
+  }, []);
+
+  return (
     <div
-      className="panel animate-modal-in w-full max-w-2xl max-h-[88dvh] rounded-md flex flex-col overflow-hidden"
-      onClick={(e) => e.stopPropagation()}
+      className="fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-ink/80 p-2 sm:p-4"
+      onClick={onClose}
     >
-      <div className="flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 border-b border-line">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="size-10 rounded-md bg-stone-2 border border-line flex items-center justify-center text-sand shrink-0">
-            {icon}
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="shadow-modal-title"
+        aria-describedby={subtitle ? 'shadow-modal-subtitle' : undefined}
+        tabIndex={-1}
+        className="panel animate-modal-in w-full max-w-2xl max-h-[88dvh] rounded-md flex flex-col overflow-hidden"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 border-b border-line">
+          <div className="flex items-center gap-3 min-w-0">
+            <div
+              aria-hidden="true"
+              className="size-10 rounded-md bg-stone-2 border border-line flex items-center justify-center text-sand shrink-0"
+            >
+              {icon}
+            </div>
+            <div className="min-w-0">
+              <h2 id="shadow-modal-title" className="font-display text-2xl text-paper truncate">{title}</h2>
+              {subtitle && <p id="shadow-modal-subtitle" className="text-sm text-muted truncate">{subtitle}</p>}
+            </div>
           </div>
-          <div className="min-w-0">
-            <h2 className="font-display text-2xl text-paper truncate">{title}</h2>
-            {subtitle && <p className="text-sm text-muted truncate">{subtitle}</p>}
+          <div className="flex items-center gap-2 shrink-0">
+            {rightSlot}
+            <button
+              onClick={() => {
+                sound.playClick();
+                onClose();
+              }}
+              aria-label="Close"
+              className="btn-press size-10 rounded-md bg-stone-2 border border-line flex items-center justify-center text-paper"
+            >
+              <X className="size-5" />
+            </button>
           </div>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
-          {rightSlot}
-          <button
-            onClick={() => {
-              sound.playClick();
-              onClose();
-            }}
-            aria-label="Close"
-            className="btn-press size-10 rounded-md bg-stone-2 border border-line flex items-center justify-center text-paper"
-          >
-            <X className="size-5" />
-          </button>
-        </div>
+        <div className="p-4 sm:p-5 overflow-y-auto thin-scroll flex-1">{children}</div>
       </div>
-      <div className="p-4 sm:p-5 overflow-y-auto thin-scroll flex-1">{children}</div>
     </div>
-  </div>
-);
+  );
+};
 
 function formatTime(sec: number): string {
   const m = Math.floor(sec / 60);
@@ -592,10 +663,14 @@ export const ChestsModal: React.FC<{
   const [shakingId, setShakingId] = useState<string | null>(null);
   const [outcome, setOutcome] = useState<ChestOutcome | null>(null);
   const [now, setNow] = useState(Date.now());
+  const openTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(id);
+    return () => {
+      window.clearInterval(id);
+      if (openTimerRef.current !== null) window.clearTimeout(openTimerRef.current);
+    };
   }, []);
 
   const remainingMs = Math.max(0, FREE_CHEST_COOLDOWN_MS - (now - save.lastFreeChestTime));
@@ -614,7 +689,8 @@ export const ChestsModal: React.FC<{
     sound.unlock();
     sound.playChestShake();
     setShakingId(tier.id);
-    window.setTimeout(() => {
+    openTimerRef.current = window.setTimeout(() => {
+      openTimerRef.current = null;
       const res = onOpenChest(tier);
       setShakingId(null);
       if (res) {

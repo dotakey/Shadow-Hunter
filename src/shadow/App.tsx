@@ -358,6 +358,7 @@ export function ShadowHunterApp() {
 
     return () => {
       window.clearInterval(chestTimer);
+      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
       engine.destroy();
       engineRef.current = null;
     };

@@ -1,4 +1,4 @@
-import { DoorEntity, TileType, Vec2 } from './types';
+import type { DoorEntity, TileType, Vec2 } from './types';
 
 export interface NavGrid {
   width: number;

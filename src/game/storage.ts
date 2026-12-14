@@ -5,6 +5,7 @@ import {
   FREE_CHEST_COOLDOWN_MS,
 } from './data';
 import { CharacterUpgrade, HighScoreEntry, SaveData } from './types';
+import { sanitizeSaveData } from './save-data';
 
 const STORAGE_KEY = 'shadow_hunter_save_v1';
 
@@ -55,23 +56,12 @@ export function loadSave(): SaveData {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return createDefaultSave();
-    const parsed = JSON.parse(raw) as Partial<SaveData>;
-    const base = createDefaultSave();
-    const merged: SaveData = {
-      ...base,
-      ...parsed,
-      stats: { ...base.stats, ...(parsed.stats ?? {}) },
-      upgrades: { ...base.upgrades, ...(parsed.upgrades ?? {}) },
-      levelProgress: { ...(parsed.levelProgress ?? {}) },
-      unlockedCharacters: Array.isArray(parsed.unlockedCharacters)
-        ? Array.from(new Set(['kuro', ...parsed.unlockedCharacters]))
-        : ['kuro'],
-      claimedAchievements: Array.isArray(parsed.claimedAchievements)
-        ? parsed.claimedAchievements
-        : [],
-      highScores: Array.isArray(parsed.highScores) ? parsed.highScores.slice(0, 10) : [],
-    };
-    return syncFreeChest(merged);
+    const parsed: unknown = JSON.parse(raw);
+    const allowedCharacterIds = CHARACTERS.map((character) => character.id);
+    const allowedAchievementIds = ACHIEVEMENTS.map((achievement) => achievement.id);
+    return syncFreeChest(
+      sanitizeSaveData(parsed, createDefaultSave(), allowedCharacterIds, allowedAchievementIds),
+    );
   } catch {
     return createDefaultSave();
   }
