@@ -12,6 +12,7 @@ test('enemy health differentiates light and heavy archetypes', () => {
   assert.equal(getEnemyMaxHealth('drone'), 1);
   assert.equal(getEnemyMaxHealth('hunter'), 2);
   assert.equal(getEnemyMaxHealth('heavy'), 4);
+  assert.equal(getEnemyMaxHealth('heavy', true), 12);
 });
 
 test('heavy attacks trade recovery time for damage and reach', () => {
