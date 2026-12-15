@@ -139,7 +139,7 @@ export function drawHunterFigure(
   const trim = silhouetteOnly ? '#c4a574' : overdrive ? '#e6d3b0' : def.trimColor;
   const skin = '#c4a88a';
   const visualStyle = def.visualStyle ?? 'hooded';
-  const shoulderWidth = visualStyle === 'armored' ? 10.5 : visualStyle === 'engineer' ? 9.5 : visualStyle === 'recon' ? 6.2 : 8.2;
+  const shoulderWidth = visualStyle === 'brute' ? 13.5 : visualStyle === 'armored' ? 10.5 : visualStyle === 'engineer' || visualStyle === 'scavenger' ? 10 : visualStyle === 'recon' || visualStyle === 'assassin' ? 5.4 : visualStyle === 'specter' ? 7 : 8.2;
   const torsoBottom = visualStyle === 'ronin' ? 4 : visualStyle === 'medic' ? -2 : 1;
 
   if (!silhouetteOnly) {
@@ -204,14 +204,14 @@ export function drawHunterFigure(
     ctx.lineTo(bodyX + 3.2 * scale, bodyY + 5 * scale);
     ctx.lineTo(bodyX, bodyY - 1 * scale);
     ctx.lineTo(bodyX - 3.2 * scale, bodyY + 5 * scale);
-  } else if (visualStyle === 'armored') {
+  } else if (visualStyle === 'armored' || visualStyle === 'brute') {
     ctx.moveTo(bodyX - shoulderWidth * scale, bodyY - 5 * scale);
     ctx.lineTo(bodyX - 8.5 * scale, bodyY - hTorso);
     ctx.lineTo(bodyX + 8.5 * scale, bodyY - hTorso);
     ctx.lineTo(bodyX + shoulderWidth * scale, bodyY - 5 * scale);
     ctx.lineTo(bodyX + 6.5 * scale, bodyY + 1 * scale);
     ctx.lineTo(bodyX - 6.5 * scale, bodyY + 1 * scale);
-  } else if (visualStyle === 'recon') {
+  } else if (visualStyle === 'recon' || visualStyle === 'assassin') {
     ctx.moveTo(bodyX - 6 * scale, bodyY);
     ctx.lineTo(bodyX - 5.7 * scale, bodyY - hTorso);
     ctx.lineTo(bodyX + 5.7 * scale, bodyY - hTorso);
@@ -227,7 +227,7 @@ export function drawHunterFigure(
   ctx.closePath();
   ctx.fill();
 
-  if (visualStyle === 'armored' || visualStyle === 'engineer') {
+  if (visualStyle === 'armored' || visualStyle === 'engineer' || visualStyle === 'brute' || visualStyle === 'scavenger') {
     ctx.fillStyle = shade;
     ctx.fillRect(bodyX - 10 * scale, bodyY - hTorso + 3 * scale, 5 * scale, 8 * scale);
     ctx.fillRect(bodyX + 5 * scale, bodyY - hTorso + 3 * scale, 5 * scale, 8 * scale);
@@ -238,6 +238,42 @@ export function drawHunterFigure(
     ctx.fillStyle = trim;
     ctx.fillRect(bodyX - 1.2 * scale, bodyY - 15 * scale, 2.4 * scale, 9 * scale);
     ctx.fillRect(bodyX - 4.5 * scale, bodyY - 11.5 * scale, 9 * scale, 2.4 * scale);
+  }
+
+  // Signature silhouette gear remains readable at the game's small isometric scale.
+  if (visualStyle === 'brute') {
+    ctx.fillStyle = shade;
+    ctx.beginPath();
+    ctx.moveTo(bodyX - 14 * scale, bodyY - 17 * scale);
+    ctx.lineTo(bodyX - 19 * scale, bodyY - 10 * scale);
+    ctx.lineTo(bodyX - 13 * scale, bodyY - 4 * scale);
+    ctx.lineTo(bodyX - 9 * scale, bodyY - 11 * scale);
+    ctx.moveTo(bodyX + 14 * scale, bodyY - 17 * scale);
+    ctx.lineTo(bodyX + 19 * scale, bodyY - 10 * scale);
+    ctx.lineTo(bodyX + 13 * scale, bodyY - 4 * scale);
+    ctx.lineTo(bodyX + 9 * scale, bodyY - 11 * scale);
+    ctx.fill();
+  } else if (visualStyle === 'specter') {
+    ctx.fillStyle = shade;
+    ctx.beginPath();
+    ctx.moveTo(bodyX - 5 * scale, bodyY - 15 * scale);
+    ctx.lineTo(bodyX - 11 * scale, bodyY + 8 * scale);
+    ctx.lineTo(bodyX, bodyY + 3 * scale);
+    ctx.lineTo(bodyX + 11 * scale, bodyY + 8 * scale);
+    ctx.lineTo(bodyX + 5 * scale, bodyY - 15 * scale);
+    ctx.closePath();
+    ctx.fill();
+  } else if (visualStyle === 'scavenger') {
+    ctx.fillStyle = shade;
+    ctx.fillRect(bodyX - 12 * scale, bodyY - 17 * scale, 5 * scale, 13 * scale);
+    ctx.fillRect(bodyX + 7 * scale, bodyY - 14 * scale, 6 * scale, 10 * scale);
+    ctx.strokeStyle = trim;
+    ctx.lineWidth = 2 * scale;
+    ctx.beginPath();
+    ctx.moveTo(bodyX - 10 * scale, bodyY - 16 * scale);
+    ctx.lineTo(bodyX - 10 * scale, bodyY - 22 * scale);
+    ctx.lineTo(bodyX - 3 * scale, bodyY - 22 * scale);
+    ctx.stroke();
   }
 
   // Shade fold
@@ -321,7 +357,7 @@ export function drawHunterFigure(
     ctx.lineTo(bodyX + 8 * scale, headY - 3 * scale);
     ctx.closePath();
     ctx.fill();
-  } else if (visualStyle === 'engineer') {
+  } else if (visualStyle === 'engineer' || visualStyle === 'scavenger') {
     ctx.fillStyle = shade;
     ctx.fillRect(bodyX - 8 * scale, headY - 7 * scale, 16 * scale, 3 * scale);
     ctx.fillRect(bodyX - 5 * scale, headY - 10 * scale, 10 * scale, 4 * scale);
