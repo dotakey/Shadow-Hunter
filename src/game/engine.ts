@@ -1334,6 +1334,10 @@ export class ShadowHunterEngine {
           this.timesAlerted++;
           sound.playAlert();
           this.pools.spawnRing(e.x, e.y, e.kind === 'drone' ? 4.8 : 2.9, '#f43f5e', 0.48, 2.8);
+          if (e.kind === 'drone' && this.player.hidden) {
+            this.pools.spawnRing(this.player.x, this.player.y, 1.15, '#fbbf24', 0.42, 2.4);
+            this.pools.spawnText(this.player.x, this.player.y, 'VENT SCAN', '#fde68a', 0.9);
+          }
           this.addShake(4);
           // Radio ping draws nearby guards to investigate
           const pingR = e.kind === 'drone' ? 4.9 : 2.9;
