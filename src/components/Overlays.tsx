@@ -386,6 +386,18 @@ export const LevelsModal: React.FC<{
 };
 
 /* ========================= CHARACTER SELECT & UPGRADES ========================= */
+const DOCTRINE_PROFILES: Record<string, { role: string; strength: string; tradeoff: string }> = {
+  balanced: { role: 'All-rounder', strength: 'Reliable mix of speed, health and damage.', tradeoff: 'No single stat reaches the specialist peak.' },
+  duelist: { role: 'Rapid duelist', strength: 'Quick attack recovery and agile dodges.', tradeoff: 'Lower burst damage than heavy hitters.' },
+  striker: { role: 'Burst striker', strength: 'Powerful heavy attacks and solid reach.', tradeoff: 'Slower attack recovery.' },
+  guardian: { role: 'Defensive controller', strength: 'High durability and safer dodges.', tradeoff: 'Less mobile than evasive operatives.' },
+  reaper: { role: 'Long-reach finisher', strength: 'Strong damage with extended attack reach.', tradeoff: 'Special ability takes longer to recharge.' },
+  juggernaut: { role: 'Armoured bruiser', strength: 'Highest durability and heavy-hit power.', tradeoff: 'Slower movement and dodge recovery.' },
+  phantom: { role: 'Stealth specialist', strength: 'Excellent speed, stealth and evasive movement.', tradeoff: 'Lowest health in the roster.' },
+  ronin: { role: 'Reach specialist', strength: 'Longest melee reach for controlled engagements.', tradeoff: 'Less forgiving attack recovery.' },
+  support: { role: 'Disruption support', strength: 'Balanced survivability with EMP control.', tradeoff: 'Lower burst damage than dedicated strikers.' },
+  tinkerer: { role: 'Mobility engineer', strength: 'Durable kit with flexible dash movement.', tradeoff: 'Less stealth-focused than recon specialists.' },
+};
 export const CharactersModal: React.FC<{
   save: SaveData;
   onClose: () => void;
@@ -541,6 +553,18 @@ export const CharactersModal: React.FC<{
               Light strike: {char.lightDamage} damage · Heavy strike: {char.heavyDamage} damage
               <br />Dodge speed: {char.dodgeSpeed.toFixed(1)} · Recovery: {char.dodgeCooldown.toFixed(2)}s
             </p>
+          </div>
+
+          {/* Clear strengths and trade-offs make each operative easier to compare */}
+          <div className="grid grid-cols-2 gap-2">
+            <div className="rounded-md border border-emerald-400/20 bg-emerald-950/20 p-2.5">
+              <p className="text-[9px] font-black uppercase tracking-widest text-emerald-300 mb-1">Strength</p>
+              <p className="text-[11px] leading-relaxed text-slate-200">{DOCTRINE_PROFILES[char.combatStyle]?.strength}</p>
+            </div>
+            <div className="rounded-md border border-amber-400/20 bg-amber-950/20 p-2.5">
+              <p className="text-[9px] font-black uppercase tracking-widest text-amber-300 mb-1">Trade-off</p>
+              <p className="text-[11px] leading-relaxed text-slate-200">{DOCTRINE_PROFILES[char.combatStyle]?.tradeoff}</p>
+            </div>
           </div>
 
           {/* Stat upgrade cards */}
