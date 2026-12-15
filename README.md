@@ -96,9 +96,9 @@ The `cloudflare-pages` Nitro preset builds the Pages `_worker.js` entry plus sta
 
 ## Environment configuration
 
-Auth and remote database are **off** by default (see `.grok/app-env.json` / `VITE_AUTH_ENABLED`).
+Authentication and remote database features are disabled by default in this release.
 
-For local overrides, copy `.env.example` to `.env` (gitignored) and fill only the values needed for your setup. Never commit real credentials. The shipped auth flag is also controlled by `.grok/app-env.json`; enabling auth additionally requires the documented provider/database settings in the deployment environment.
+For local overrides, copy `.env.example` to `.env` (gitignored) and fill only the values needed for your setup. Never commit real credentials. Enabling authentication additionally requires the documented provider/database settings in the deployment environment.
 
 ## Android / mobile
 
@@ -122,7 +122,6 @@ Place gameplay screenshots in `screenshots/` and link them here once captured.
 
 - **Native binding / Rolldown errors on install**: use a supported Node 22 platform and rerun `npm ci`; keep the lockfile so installs remain reproducible.
 - **Build skips DB migrate**: expected when `DATABASE_URL` is unset; PGLite fallback handles local schema.
-- **Grok / preview scaffolding**: internal `.grok/`, `scripts/grok-pwa-*`, and `public/__grok/` support the original App Builder environment. They are retained for compatibility; user-facing promotional branding has been reduced where practical.
 
 ## Security notes
 
