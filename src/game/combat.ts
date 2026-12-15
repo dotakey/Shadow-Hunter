@@ -54,3 +54,24 @@ export function isWithinAttackArc(
   if (difference > Math.PI) difference -= fullTurn;
   return Math.abs(difference) <= halfAngle;
 }
+
+
+export interface CharacterCombatTuning {
+  lightDamage: number;
+  heavyDamage: number;
+  attackCooldownScale: number;
+  attackRangeScale: number;
+}
+
+export function getCharacterMeleeProfile(
+  kind: MeleeAttackKind,
+  tuning: CharacterCombatTuning,
+): MeleeAttackProfile {
+  const base = getMeleeAttackProfile(kind);
+  return {
+    ...base,
+    rangeBonus: base.rangeBonus * tuning.attackRangeScale,
+    damage: kind === 'light' ? tuning.lightDamage : tuning.heavyDamage,
+    cooldown: base.cooldown * tuning.attackCooldownScale,
+  };
+}
