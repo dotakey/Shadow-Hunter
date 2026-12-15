@@ -14,9 +14,19 @@ Tactical stealth game set in a dark stone courtyard at dusk. Guide a hooded oper
 - Responsive layout and PWA-ready shell
 - Optional multiplayer scaffolding (P2P)
 
+## How to play
+
+Choose a mission and guide the operative through the level while avoiding guard detection. Reach mission objectives and extraction; use cover and character abilities to survive. Progress, unlocks, and other supported save data are stored locally in the browser by default.
+
+- **Move:** tap or click a destination to pathfind there, or hold **WASD** / the **arrow keys** for direct movement. Touch users can drag on the play area to steer.
+- **Use your ability:** press **Space** or **Shift**, or use the on-screen ability button.
+- **Pause / resume:** press **P** or **Escape**, or use the in-game controls.
+- **Quick restart:** press **R**.
+- **Silent takedown:** tap or click a guard to route toward them; approach from behind for a takedown.
+
 ## Technology stack
 
-- **Frontend**: React 19, TypeScript, TanStack Router / Start / Query
+- **Frontend**: React 19, TypeScript, TanStack Router / Start
 - **Styling**: Tailwind CSS 4
 - **Build**: Vite (Rolldown), Nitro
 - **Audio / game loop**: Custom engine in `src/game/`
