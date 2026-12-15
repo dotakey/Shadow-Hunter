@@ -98,7 +98,7 @@ The `cloudflare-pages` Nitro preset builds the Pages `_worker.js` entry plus sta
 
 Authentication and remote database features are disabled by default in this release.
 
-For local overrides, copy `.env.example` to `.env` (gitignored) and fill only the values needed for your setup. Never commit real credentials. The shipped auth flag is also controlled by `.grok/app-env.json`; enabling auth additionally requires the documented provider/database settings in the deployment environment.
+For local overrides, copy `.env.example` to `.env` (gitignored) and fill only the values needed for your setup. Never commit real credentials. Enabling authentication additionally requires the documented provider/database settings in the deployment environment.
 
 ## Android / mobile
 
