@@ -1990,12 +1990,20 @@ export class IsometricRenderer {
     cam: CameraState,
     time: number
   ): void {
-    if (enemy.state === 'patrol' && enemy.alertMeter <= 0.04) return;
+    const damaged = enemy.health < enemy.maxHealth;
+    if (enemy.state === 'patrol' && enemy.alertMeter <= 0.04 && !damaged) return;
     const z = cam.zoom;
     const topY = enemy.kind === 'heavy' ? 54 : enemy.kind === 'drone' ? 46 : 47;
     const p = worldToScreen(cam, enemy.x, enemy.y, topY);
 
     ctx.save();
+    if (damaged) {
+      const ratio = Math.max(0, Math.min(1, enemy.health / enemy.maxHealth));
+      ctx.fillStyle = 'rgba(7, 10, 20, 0.88)';
+      ctx.fillRect(p.x - 15 * z, p.y - 12 * z, 30 * z, 4.5 * z);
+      ctx.fillStyle = ratio > 0.5 ? '#d4b483' : '#fb7185';
+      ctx.fillRect(p.x - 14.5 * z, p.y - 11.5 * z, 29 * z * ratio, 3.5 * z);
+    }
     if (enemy.state === 'stunned') {
       const ratio = Math.max(0, Math.min(1, enemy.stunTimer / 3.5));
       ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
