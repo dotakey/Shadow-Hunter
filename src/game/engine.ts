@@ -1285,8 +1285,11 @@ export class ShadowHunterEngine {
     const dy = p.y - enemy.y;
     const dist = Math.hypot(dx, dy);
 
-    // Inside hiding zone -> concealed unless enemy nearly steps directly onto you!
-    if (p.hidden && dist > 0.68) return false;
+    // Vents conceal the hunter from ordinary patrols. Scanner drones can
+    // sweep close to a vent mouth and expose movement inside it, so hiding
+    // remains useful but is not a universal answer to every enemy type.
+    const hideSafeDistance = enemy.kind === 'drone' ? 1.65 : 0.68;
+    if (p.hidden && dist > hideSafeDistance) return false;
     if (dist > enemy.visionRange) return false;
 
     const angleTo = Math.atan2(dy, dx);
