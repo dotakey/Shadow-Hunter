@@ -531,6 +531,18 @@ export const CharactersModal: React.FC<{
             <p className="text-xs text-slate-300/90 leading-relaxed">{char.abilityDesc}</p>
           </div>
 
+          {/* Operative-specific combat identity */}
+          <div className="rounded-md p-3 border border-amber-300/20 bg-amber-950/20">
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <span className="text-xs font-bold uppercase tracking-wider text-amber-100">Combat doctrine</span>
+              <span className="text-[10px] font-bold uppercase tracking-wide text-amber-300">{char.combatStyle}</span>
+            </div>
+            <p className="text-xs text-slate-300 leading-relaxed">
+              Light strike: {char.lightDamage} damage · Heavy strike: {char.heavyDamage} damage
+              <br />Dodge speed: {char.dodgeSpeed.toFixed(1)} · Recovery: {char.dodgeCooldown.toFixed(2)}s
+            </p>
+          </div>
+
           {/* Stat upgrade cards */}
           <div className="space-y-2">
             {statRows.map((row) => {
