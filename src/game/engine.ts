@@ -1,4 +1,5 @@
 import { sound } from './audio';
+import { getCanvasPixelRatio } from './canvas-sizing';
 import { BIOMES, computeCharacterStats, getCharacterById } from './data';
 import { CAMPAIGN_LEVELS } from './levels';
 import {
@@ -129,6 +130,8 @@ export class ShadowHunterEngine {
 
   private rafId: number | null = null;
   private lastTimestamp = 0;
+  private visibilitySuspended = false;
+  private wasPausedBeforeHidden = false;
   private time = 0;
   private hitstop = 0;
   private paused = false;
@@ -226,6 +229,7 @@ export class ShadowHunterEngine {
 
   private bindEvents(): void {
     window.addEventListener('resize', this.handleResize);
+    document.addEventListener('visibilitychange', this.handleVisibilityChange);
     window.addEventListener('keydown', this.handleKeyDown);
     window.addEventListener('keyup', this.handleKeyUp);
     this.canvas.addEventListener('pointerdown', this.handlePointerDown);
@@ -237,6 +241,7 @@ export class ShadowHunterEngine {
   destroy(): void {
     if (this.rafId !== null) cancelAnimationFrame(this.rafId);
     window.removeEventListener('resize', this.handleResize);
+    document.removeEventListener('visibilitychange', this.handleVisibilityChange);
     window.removeEventListener('keydown', this.handleKeyDown);
     window.removeEventListener('keyup', this.handleKeyUp);
     this.canvas.removeEventListener('pointerdown', this.handlePointerDown);
@@ -245,12 +250,33 @@ export class ShadowHunterEngine {
     window.removeEventListener('pointercancel', this.handlePointerUp);
   }
 
+  private handleVisibilityChange = (): void => {
+    if (document.hidden) {
+      if (!this.visibilitySuspended) {
+        this.wasPausedBeforeHidden = this.paused;
+        this.visibilitySuspended = true;
+      }
+      this.setPaused(true);
+      if (this.rafId !== null) {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+      }
+      return;
+    }
+
+    if (!this.visibilitySuspended) return;
+    this.visibilitySuspended = false;
+    this.setPaused(this.wasPausedBeforeHidden);
+    this.start();
+  };
+
   private handleResize = (): void => {
     const rect = this.canvas.parentElement?.getBoundingClientRect();
     const w = Math.max(320, Math.floor(rect?.width ?? window.innerWidth));
     const h = Math.max(320, Math.floor(rect?.height ?? window.innerHeight));
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    this.canvas.width = Math.floor(w * dpr);
+    // Bound the backing store to roughly 4 megapixels to reduce mobile GPU memory pressure.
+    const dpr = getCanvasPixelRatio(w, h, window.devicePixelRatio || 1);
+    this.canvas.width = Math.max(1, Math.floor(w * dpr));
     this.canvas.height = Math.floor(h * dpr);
     this.canvas.style.width = `${w}px`;
     this.canvas.style.height = `${h}px`;
