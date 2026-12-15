@@ -170,6 +170,7 @@ export const CHARACTERS: CharacterDef[] = [
     scarfColor: '#6e5a42',
     accentGlow: '#c4a574',
     bladeStyle: 'cyan',
+    visualStyle: 'hooded',
   },
   {
     id: 'vesper',
@@ -193,6 +194,7 @@ export const CHARACTERS: CharacterDef[] = [
     scarfColor: '#7a6248',
     accentGlow: '#d4b483',
     bladeStyle: 'violet',
+    visualStyle: 'recon',
   },
   {
     id: 'volt',
@@ -216,6 +218,7 @@ export const CHARACTERS: CharacterDef[] = [
     scarfColor: '#5a6840',
     accentGlow: '#8a9a68',
     bladeStyle: 'arc',
+    visualStyle: 'engineer',
   },
   {
     id: 'aegis',
@@ -239,6 +242,7 @@ export const CHARACTERS: CharacterDef[] = [
     scarfColor: '#6a5438',
     accentGlow: '#c4a574',
     bladeStyle: 'emerald',
+    visualStyle: 'armored',
   },
   {
     id: 'nyx',
@@ -262,6 +266,7 @@ export const CHARACTERS: CharacterDef[] = [
     scarfColor: '#6a4030',
     accentGlow: '#d4b483',
     bladeStyle: 'eclipse',
+    visualStyle: 'specter',
   },
   {
     id: 'bastion',
@@ -285,7 +290,7 @@ export const CHARACTERS: CharacterDef[] = [
     scarfColor: '#8d563c',
     accentGlow: '#d49a54',
     bladeStyle: 'emerald',
-    visualStyle: 'armored',
+    visualStyle: 'brute',
   },
   {
     id: 'wraith',
@@ -309,7 +314,7 @@ export const CHARACTERS: CharacterDef[] = [
     scarfColor: '#416f83',
     accentGlow: '#69c7d1',
     bladeStyle: 'violet',
-    visualStyle: 'recon',
+    visualStyle: 'assassin',
   },
   {
     id: 'ronin',
@@ -381,7 +386,7 @@ export const CHARACTERS: CharacterDef[] = [
     scarfColor: '#806044',
     accentGlow: '#d18b45',
     bladeStyle: 'arc',
-    visualStyle: 'engineer',
+    visualStyle: 'scavenger',
   },
 ];
 
