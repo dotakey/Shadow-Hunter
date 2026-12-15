@@ -1808,7 +1808,7 @@ export class IsometricRenderer {
     blocked: boolean,
     isLockedTarget: boolean
   ): void {
-    const z = cam.zoom;
+    const z = cam.zoom * (enemy.isBoss ? 1.28 : 1);
     const sp = worldToScreen(cam, enemy.x, enemy.y, 0);
     const screenAngle = Math.atan2(
       (Math.cos(enemy.facing) + Math.sin(enemy.facing)) * ISO_Y,
@@ -2021,16 +2021,24 @@ export class IsometricRenderer {
     const damaged = enemy.health < enemy.maxHealth;
     if (enemy.state === 'patrol' && enemy.alertMeter <= 0.04 && !damaged) return;
     const z = cam.zoom;
-    const topY = enemy.kind === 'heavy' ? 54 : enemy.kind === 'drone' ? 46 : 47;
+    const topY = enemy.isBoss ? 68 : enemy.kind === 'heavy' ? 54 : enemy.kind === 'drone' ? 46 : 47;
     const p = worldToScreen(cam, enemy.x, enemy.y, topY);
 
     ctx.save();
-    if (damaged) {
+    if (damaged || enemy.isBoss) {
       const ratio = Math.max(0, Math.min(1, enemy.health / enemy.maxHealth));
-      ctx.fillStyle = 'rgba(7, 10, 20, 0.88)';
-      ctx.fillRect(p.x - 15 * z, p.y - 12 * z, 30 * z, 4.5 * z);
-      ctx.fillStyle = ratio > 0.5 ? '#d4b483' : '#fb7185';
-      ctx.fillRect(p.x - 14.5 * z, p.y - 11.5 * z, 29 * z * ratio, 3.5 * z);
+      const width = enemy.isBoss ? 58 : 30;
+      const barY = enemy.isBoss ? -15 : -12;
+      ctx.fillStyle = 'rgba(7, 10, 20, 0.92)';
+      ctx.fillRect(p.x - (width / 2) * z, p.y + barY * z, width * z, (enemy.isBoss ? 6 : 4.5) * z);
+      ctx.fillStyle = enemy.bossPhase === 2 ? '#f97316' : ratio > 0.5 ? '#d4b483' : '#fb7185';
+      ctx.fillRect(p.x - (width / 2 - 0.5) * z, p.y + (barY + 0.5) * z, (width - 1) * z * ratio, (enemy.isBoss ? 5 : 3.5) * z);
+    }
+    if (enemy.isBoss) {
+      ctx.font = `900 ${Math.round(9 * z)}px "Inter", system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = enemy.bossPhase === 2 ? '#fb923c' : '#fbbf24';
+      ctx.fillText(enemy.bossPhase === 2 ? 'CITADEL WARDEN · PHASE II' : 'CITADEL WARDEN', p.x, p.y - 20 * z);
     }
     if (enemy.state === 'stunned') {
       const ratio = Math.max(0, Math.min(1, enemy.stunTimer / 3.5));
