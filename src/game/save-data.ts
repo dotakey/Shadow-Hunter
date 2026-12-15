@@ -67,7 +67,7 @@ export function sanitizeSaveData(
   const levelProgress: Record<number, LevelProgress> = {};
   for (const [key, rawProgress] of Object.entries(progressInput)) {
     const levelId = Number(key);
-    if (!Number.isInteger(levelId) || levelId < 1 || levelId > 12) continue;
+    if (!Number.isInteger(levelId) || levelId < 1 || levelId > 18) continue;
     const progress = asRecord(rawProgress);
     levelProgress[levelId] = {
       stars: finiteInteger(progress.stars, 0, 0, 3),
@@ -119,7 +119,7 @@ export function sanitizeSaveData(
     unlockedCharacters,
     selectedCharacter: unlockedCharacters.includes(selectedCandidate) ? selectedCandidate : starterCharacter,
     upgrades,
-    highestUnlockedLevel: finiteInteger(input.highestUnlockedLevel, defaults.highestUnlockedLevel, 1, 12),
+    highestUnlockedLevel: finiteInteger(input.highestUnlockedLevel, defaults.highestUnlockedLevel, 1, 18),
     tutorialCompleted: booleanValue(input.tutorialCompleted, defaults.tutorialCompleted),
     levelProgress,
     dailyStreak: finiteInteger(input.dailyStreak, defaults.dailyStreak, 0, 6),
