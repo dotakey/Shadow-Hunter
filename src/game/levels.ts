@@ -634,6 +634,231 @@ export const CAMPAIGN_LEVELS: LevelDef[] = [
       { kind: 'scout', x: 7.5, y: 10.5, facing: Math.PI / 2, patrol: [c(5, 10), c(9, 10)] },
     ]
   ),
+
+  // LEVEL 13 — Flooded Transit (Keycard route with split lanes)
+  parseLayout(
+    [
+      '#############',
+      '#E...#...G..#',
+      '#.#..#..##..#',
+      '#.#H....#...#',
+      '#...##..#...#',
+      '###..D..#...#',
+      '#K...#..H...#',
+      '#..C....#...#',
+      '#....$..#...#',
+      '#..P.......+#',
+      '#############',
+    ],
+    {
+      id: 13,
+      name: 'Undertow Station',
+      subtitle: 'Floodline · Split route',
+      biome: 'lab',
+      objective: 'keycard',
+      objectiveLabel: 'Recover the Transit Key & Escape',
+      rewardCoins: 560,
+      rewardGems: 22,
+      parTime: 70,
+      star2Score: 4700,
+      star3Score: 6500,
+    },
+    [
+      { kind: 'hunter', x: 3.5, y: 3.5, facing: Math.PI / 2, patrol: [c(2, 2), c(2, 5), c(4, 5)] },
+      { kind: 'drone', x: 8.5, y: 3.5, facing: Math.PI, patrol: [c(7, 3), c(10, 3)] },
+      { kind: 'sentry', x: 9.5, y: 6.5, facing: Math.PI, patrol: [c(9, 6)], sweepArc: 1.3, sweepSpeed: 1.5 },
+      { kind: 'scout', x: 5.5, y: 8.5, facing: 0, patrol: [c(3, 8), c(7, 8)] },
+    ]
+  ),
+
+  // LEVEL 14 — Glass Market (multi-route intel recovery)
+  parseLayout(
+    [
+      '#############',
+      '#I...#....E.#',
+      '#.#..##..#..#',
+      '#..H....H...#',
+      '#...C##C....#',
+      '#..#....#...#',
+      '#I...##...I.#',
+      '#..H....H...#',
+      '#.$..+...$..#',
+      '#...#P#.....#',
+      '#############',
+    ],
+    {
+      id: 14,
+      name: 'Glass Market',
+      subtitle: 'Dusk Ward · Data run',
+      biome: 'neon',
+      objective: 'intel',
+      objectiveLabel: 'Recover 3 Market Cipher Shards',
+      ghostBonus: true,
+      rewardCoins: 610,
+      rewardGems: 24,
+      parTime: 74,
+      star2Score: 5000,
+      star3Score: 6900,
+    },
+    [
+      { kind: 'hunter', x: 3.5, y: 3.5, facing: 0, patrol: [c(2, 3), c(5, 3)] },
+      { kind: 'hunter', x: 9.5, y: 3.5, facing: Math.PI, patrol: [c(7, 3), c(10, 3)] },
+      { kind: 'drone', x: 6.5, y: 5.5, facing: Math.PI / 2, patrol: [c(5, 5), c(8, 5)] },
+      { kind: 'sentry', x: 2.5, y: 7.5, facing: 0, patrol: [c(2, 7)], sweepArc: 1.25, sweepSpeed: 1.45 },
+      { kind: 'scout', x: 9.5, y: 7.5, facing: Math.PI, patrol: [c(8, 7), c(10, 7)] },
+    ]
+  ),
+
+  // LEVEL 15 — Ember Foundry (three-terminal sabotage)
+  parseLayout(
+    [
+      '#############',
+      '#T..#...E..T#',
+      '#...#.#.....#',
+      '#H..C...C..H#',
+      '##..#...#..##',
+      '#....T......#',
+      '#.##...##...#',
+      '#..H.....H..#',
+      '#.$..+...$..#',
+      '#....P......#',
+      '#############',
+    ],
+    {
+      id: 15,
+      name: 'Ember Foundry',
+      subtitle: 'Iron Yard · Power grid',
+      biome: 'industrial',
+      objective: 'sabotage',
+      objectiveLabel: 'Overload 3 Foundry Terminals',
+      rewardCoins: 660,
+      rewardGems: 26,
+      parTime: 78,
+      star2Score: 5300,
+      star3Score: 7300,
+    },
+    [
+      { kind: 'heavy', x: 2.5, y: 3.5, facing: 0, patrol: [c(1, 3), c(4, 3)] },
+      { kind: 'heavy', x: 10.5, y: 3.5, facing: Math.PI, patrol: [c(8, 3), c(11, 3)] },
+      { kind: 'drone', x: 6.5, y: 6.5, facing: 0, patrol: [c(4, 6), c(8, 6)] },
+      { kind: 'hunter', x: 4.5, y: 8.5, facing: 0, patrol: [c(2, 8), c(6, 8)] },
+      { kind: 'sentry', x: 9.5, y: 8.5, facing: Math.PI, patrol: [c(9, 8)], sweepArc: 1.35, sweepSpeed: 1.55 },
+    ]
+  ),
+
+  // LEVEL 16 — Thornwood Reserve (large patrol loops and cover)
+  parseLayout(
+    [
+      '#############',
+      '#G...H....E.#',
+      '#.##...##...#',
+      '#...C...C...#',
+      '#H....#....H#',
+      '###...#...###',
+      '#...+...+...#',
+      '#H....#....H#',
+      '#...C...C...#',
+      '#....P......#',
+      '#############',
+    ],
+    {
+      id: 16,
+      name: 'Thornwood Reserve',
+      subtitle: 'Greenfall · Ranger sweep',
+      biome: 'temple',
+      objective: 'eliminate',
+      objectiveLabel: 'Clear the Ranger Patrol',
+      rewardCoins: 710,
+      rewardGems: 28,
+      parTime: 82,
+      star2Score: 5600,
+      star3Score: 7700,
+    },
+    [
+      { kind: 'hunter', x: 2.5, y: 4.5, facing: 0, patrol: [c(1, 4), c(4, 4), c(4, 6)] },
+      { kind: 'hunter', x: 10.5, y: 4.5, facing: Math.PI, patrol: [c(11, 4), c(8, 4), c(8, 6)] },
+      { kind: 'heavy', x: 6.5, y: 5.5, facing: Math.PI / 2, patrol: [c(6, 3), c(6, 7)] },
+      { kind: 'scout', x: 3.5, y: 7.5, facing: 0, patrol: [c(2, 7), c(5, 7)] },
+      { kind: 'scout', x: 9.5, y: 7.5, facing: Math.PI, patrol: [c(8, 7), c(10, 7)] },
+      { kind: 'sentry', x: 6.5, y: 2.5, facing: Math.PI / 2, patrol: [c(6, 2)], sweepArc: 1.45, sweepSpeed: 1.6 },
+    ]
+  ),
+
+  // LEVEL 17 — Blacksite Zero (two-key infiltration)
+  parseLayout(
+    [
+      '#############',
+      '#E..#...#..G#',
+      '#...D...B...#',
+      '#H..#...#..H#',
+      '#...#...#...#',
+      '###.....#####',
+      '#K..#.#..k..#',
+      '#...#.#.....#',
+      '#..H...H....#',
+      '#..P........#',
+      '#############',
+    ],
+    {
+      id: 17,
+      name: 'Blacksite Zero',
+      subtitle: 'Null Sector · Dual access',
+      biome: 'cyber',
+      objective: 'keycard',
+      objectiveLabel: 'Find Both Access Cards & Escape',
+      ghostBonus: true,
+      rewardCoins: 780,
+      rewardGems: 31,
+      parTime: 88,
+      star2Score: 6000,
+      star3Score: 8200,
+    },
+    [
+      { kind: 'heavy', x: 2.5, y: 3.5, facing: 0, patrol: [c(1, 3), c(3, 3)] },
+      { kind: 'heavy', x: 10.5, y: 3.5, facing: Math.PI, patrol: [c(9, 3), c(11, 3)] },
+      { kind: 'drone', x: 6.5, y: 4.5, facing: Math.PI / 2, patrol: [c(5, 4), c(7, 4)] },
+      { kind: 'hunter', x: 4.5, y: 8.5, facing: 0, patrol: [c(2, 8), c(6, 8)] },
+      { kind: 'hunter', x: 8.5, y: 8.5, facing: Math.PI, patrol: [c(7, 8), c(10, 8)] },
+    ]
+  ),
+
+  // LEVEL 18 — Eclipse Citadel (final multi-stage terminal gauntlet)
+  parseLayout(
+    [
+      '#############',
+      '#T..G.#E#..T#',
+      '#.##..#D#..##',
+      '#H....#....H#',
+      '#C.#..#..#.C#',
+      '#...H...H...#',
+      '###..CCC..###',
+      '#.$..T...$..#',
+      '#.##..#..##.#',
+      '#....P......#',
+      '#############',
+    ],
+    {
+      id: 18,
+      name: 'Eclipse Citadel',
+      subtitle: 'Last Light · Final operation',
+      biome: 'neon',
+      objective: 'sabotage',
+      objectiveLabel: 'Disable the Citadel Grid & Escape',
+      rewardCoins: 900,
+      rewardGems: 38,
+      parTime: 96,
+      star2Score: 6800,
+      star3Score: 9400,
+    },
+    [
+      { kind: 'heavy', x: 2.5, y: 3.5, facing: 0, patrol: [c(1, 3), c(4, 3)] },
+      { kind: 'heavy', x: 10.5, y: 3.5, facing: Math.PI, patrol: [c(8, 3), c(11, 3)] },
+      { kind: 'drone', x: 6.5, y: 5.5, facing: Math.PI / 2, patrol: [c(4, 5), c(8, 5)] },
+      { kind: 'hunter', x: 3.5, y: 7.5, facing: 0, patrol: [c(2, 7), c(5, 7)] },
+      { kind: 'hunter', x: 9.5, y: 7.5, facing: Math.PI, patrol: [c(7, 7), c(10, 7)] },
+      { kind: 'sentry', x: 6.5, y: 2.5, facing: Math.PI / 2, patrol: [c(6, 2)], sweepArc: 1.5, sweepSpeed: 1.65 },
+    ]
+  ),
 ];
 
 // Deterministic fast mulberry32 PRNG for reproducible procedural maze variations
