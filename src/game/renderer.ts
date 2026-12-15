@@ -1915,8 +1915,10 @@ export class IsometricRenderer {
 
       const speed = Math.hypot(enemy.vx, enemy.vy);
       const moving = Math.min(1, speed / 2.2);
-      const bob = Math.abs(Math.sin(enemy.walkCycle)) * 2.6 * moving * z;
-      const stride = Math.sin(enemy.walkCycle) * 4.5 * moving * z;
+      const gaitScale = enemy.kind === 'hunter' ? 1.22 : enemy.kind === 'heavy' ? 0.72 : 1;
+      const bobHeight = enemy.kind === 'heavy' ? 3.1 : enemy.kind === 'hunter' ? 2.2 : 2.6;
+      const bob = Math.abs(Math.sin(enemy.walkCycle * gaitScale)) * bobHeight * moving * z;
+      const stride = Math.sin(enemy.walkCycle * gaitScale) * (enemy.kind === 'heavy' ? 3.1 : 4.8) * moving * z;
       const jitter = enemy.state === 'stunned' ? Math.sin(time * 52 + enemy.id) * 2 * z : 0;
 
       const bx = sp.x + jitter;
@@ -1993,8 +1995,32 @@ export class IsometricRenderer {
       const vy = hy + Math.sin(screenAngle) * 2.2 * z;
       ctx.fillStyle = visorCol;
       ctx.beginPath();
-      ctx.ellipse(vx, vy, 3.6 * z, 1.15 * z, 0, 0, Math.PI * 2);
+      ctx.ellipse(vx, vy, enemy.kind === 'sentry' ? 4.5 * z : 3.6 * z, 1.15 * z, 0, 0, Math.PI * 2);
       ctx.fill();
+
+      // Silhouette cues: sentries carry a high antenna; hunters have a forward
+      // tracking crest. These stay readable at the small scale of the game.
+      if (enemy.kind === 'sentry') {
+        ctx.strokeStyle = '#b8a78d';
+        ctx.lineWidth = 1.5 * z;
+        ctx.beginPath();
+        ctx.moveTo(bx, hy - hr + 1 * z);
+        ctx.lineTo(bx - 1.5 * z, hy - hr - 7 * z);
+        ctx.stroke();
+        ctx.fillStyle = enemy.state === 'alert' ? '#fb7185' : '#d4b483';
+        ctx.beginPath();
+        ctx.arc(bx - 1.5 * z, hy - hr - 7 * z, 1.8 * z, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (enemy.kind === 'hunter') {
+        ctx.fillStyle = '#a24b3a';
+        ctx.beginPath();
+        ctx.moveTo(bx - 4.8 * z, hy - 5.5 * z);
+        ctx.lineTo(bx, hy - 10 * z);
+        ctx.lineTo(bx + 4.8 * z, hy - 5.5 * z);
+        ctx.lineTo(bx, hy - 2.5 * z);
+        ctx.closePath();
+        ctx.fill();
+      }
     }
 
     // EMP electric stun arcs
