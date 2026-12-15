@@ -202,7 +202,7 @@ export const LevelsModal: React.FC<{
       rightSlot={
         <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-amber-500/15 border border-amber-400/35 text-amber-300 text-xs font-bold">
           <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-          <span>{totalStars}/36</span>
+          <span>{totalStars}/{CAMPAIGN_LEVELS.length * 3}</span>
         </div>
       }
     >
@@ -268,7 +268,7 @@ export const LevelsModal: React.FC<{
               : 'bg-slate-800/60 border-slate-700/60 text-slate-400 hover:text-slate-200'
           }`}
         >
-          All (12)
+          All ({CAMPAIGN_LEVELS.length})
         </button>
         {BIOME_ORDER.map((b) => {
           const theme = BIOMES[b];

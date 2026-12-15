@@ -87,6 +87,19 @@ describe('sanitizeSaveData', () => {
     assert.equal(result.musicEnabled, true);
   });
 
+  it('preserves progression and completion data for the expanded campaign', () => {
+    const result = sanitize({
+      highestUnlockedLevel: 18,
+      levelProgress: {
+        '18': { stars: 3, bestScore: 9400, bestTime: 72, ghostCleared: true },
+      },
+    });
+    assert.equal(result.highestUnlockedLevel, 18);
+    assert.deepEqual(result.levelProgress, {
+      18: { stars: 3, bestScore: 9400, bestTime: 72, ghostCleared: true },
+    });
+  });
+
   it('handles non-object roots and malformed arrays without throwing', () => {
     assert.equal(sanitize(null).coins, defaults.coins);
     assert.equal(sanitize(['not', 'a', 'save']).selectedCharacter, 'kuro');
