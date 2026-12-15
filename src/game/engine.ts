@@ -1567,9 +1567,12 @@ export class ShadowHunterEngine {
             this.addShake(4.5);
           }
           this.strikeBlockedId = e.id;
-        } else {
+        } else if (e.state !== 'alert') {
+          // Preserve stealth takedowns, but detected enemies must be fought with deliberate attacks.
           this.executeTakedown(e, isOverdrive);
           return;
+        } else {
+          this.strikeCandidateId = e.id;
         }
       } else if (dist < bestPreviewDist) {
         bestPreviewDist = dist;
