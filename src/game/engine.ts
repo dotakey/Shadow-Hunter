@@ -646,7 +646,7 @@ export class ShadowHunterEngine {
     }
 
     p.actionType = kind;
-    p.actionTimer = kind === 'light' ? 0.22 : 0.38;
+    p.actionTimer = profile.actionDuration;
     if (target) {
       const angle = Math.atan2(target.y - p.y, target.x - p.x);
       p.facing = angle;
