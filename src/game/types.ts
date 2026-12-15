@@ -106,6 +106,7 @@ export interface EnemySpawn {
   patrol: Vec2[]; // tile center waypoints
   sweepArc?: number; // extra sweep for sentry
   sweepSpeed?: number;
+  isBoss?: boolean;
 }
 
 export interface InteractiveDef {
@@ -183,6 +184,8 @@ export interface EnemyEntity {
   alive: boolean;
   health: number;
   maxHealth: number;
+  isBoss: boolean;
+  bossPhase: 1 | 2;
   conePoints: Vec2[];
   recastTimer: number;
 }
