@@ -19,6 +19,9 @@ Tactical stealth game set in a dark stone courtyard at dusk. Guide a hooded oper
 Choose a mission and guide the operative through the level while avoiding guard detection. Reach mission objectives and extraction; use cover and character abilities to survive. Progress, unlocks, and other supported save data are stored locally in the browser by default.
 
 - **Move:** tap or click a destination to pathfind there, or hold **WASD** / the **arrow keys** for direct movement. Touch users can drag on the play area to steer.
+- **Light attack:** press **J** or use the Light button. Quick, short-range strike.
+- **Heavy attack:** press **K** or use the Heavy button. Slower, stronger strike with more stagger.
+- **Dodge:** press **L** or **X**, or use the Dodge button. Direction follows movement input, otherwise current facing.
 - **Use your ability:** press **Space** or **Shift**, or use the on-screen ability button.
 - **Pause / resume:** press **P** or **Escape**, or use the in-game controls.
 - **Quick restart:** press **R**.
