@@ -36,8 +36,8 @@ const MELEE_PROFILES: Record<MeleeAttackKind, MeleeAttackProfile> = {
   },
 };
 
-export function getEnemyMaxHealth(kind: string): number {
-  return ENEMY_HEALTH[kind] ?? 1;
+export function getEnemyMaxHealth(kind: string, isBoss = false): number {
+  return isBoss ? 12 : ENEMY_HEALTH[kind] ?? 1;
 }
 
 export function getMeleeAttackProfile(kind: MeleeAttackKind): MeleeAttackProfile {
