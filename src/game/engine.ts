@@ -602,8 +602,10 @@ export class ShadowHunterEngine {
         walkCycle: 0,
         bobPhase: idx * 1.4,
         alive: true,
-        health: getEnemyMaxHealth(sp.kind),
-        maxHealth: getEnemyMaxHealth(sp.kind),
+        health: getEnemyMaxHealth(sp.kind, Boolean(sp.isBoss)),
+        maxHealth: getEnemyMaxHealth(sp.kind, Boolean(sp.isBoss)),
+        isBoss: Boolean(sp.isBoss),
+        bossPhase: 1,
         conePoints: cone,
         recastTimer: 0,
       };
@@ -651,6 +653,18 @@ export class ShadowHunterEngine {
       const angle = Math.atan2(target.y - p.y, target.x - p.x);
       p.facing = angle;
       target.health = Math.max(0, target.health - profile.damage);
+      if (target.isBoss && target.bossPhase === 1 && target.health <= target.maxHealth * 0.5) {
+        target.bossPhase = 2;
+        target.chaseSpeed *= 1.28;
+        target.moveSpeed *= 1.16;
+        target.fireCooldown = 0.15;
+        target.state = 'alert';
+        target.alertMeter = 1;
+        this.pools.spawnRing(target.x, target.y, 1.9, '#f97316', 0.7, 3.8);
+        this.pools.spawnBurst(target.x, target.y, '#f97316', '#fef3c7', 22, 'spark', 2.2, 5.2);
+        this.pools.spawnText(target.x, target.y, 'PHASE II', '#fbbf24', 1.25);
+        this.addShake(10);
+      }
       const push = profile.knockback;
       this.moveCircleWithCollision(target, Math.cos(angle) * push, Math.sin(angle) * push, target.kind === 'heavy' ? 0.31 : 0.26);
       target.state = 'stunned';
@@ -1514,7 +1528,12 @@ export class ShadowHunterEngine {
     const speed = e.kind === 'hunter' ? 8.2 : 7.0;
     const muzzleX = e.x + Math.cos(angle) * 0.36;
     const muzzleY = e.y + Math.sin(angle) * 0.36;
-    if (e.kind === 'heavy') {
+    if (e.isBoss) {
+      for (const spread of [-0.34, -0.17, 0, 0.17, 0.34]) {
+        const a = angle + spread;
+        this.pools.spawnProjectile(muzzleX, muzzleY, Math.cos(a) * (speed * 0.92), Math.sin(a) * (speed * 0.92), e.bossPhase === 2 ? '#f97316' : '#fb923c', e.id);
+      }
+    } else if (e.kind === 'heavy') {
       for (const spread of [-0.11, 0.11]) {
         const a = angle + spread;
         this.pools.spawnProjectile(muzzleX, muzzleY, Math.cos(a) * speed, Math.sin(a) * speed, '#fb923c', e.id);
