@@ -173,6 +173,8 @@ export interface EnemyEntity {
   walkCycle: number;
   bobPhase: number;
   alive: boolean;
+  health: number;
+  maxHealth: number;
   conePoints: Vec2[];
   recastTimer: number;
 }
@@ -305,7 +307,7 @@ export interface PlayerEntity {
   invulnTimer: number;
   hurtFlash: number;
   actionTimer: number;
-  actionType: 'none' | 'strike' | 'blink' | 'ability';
+  actionType: 'none' | 'strike' | 'blink' | 'ability' | 'light' | 'heavy' | 'dodge';
   abilityActiveTimer: number;
   abilityCooldownTimer: number;
   abilityCooldownMax: number;
@@ -451,6 +453,12 @@ export interface HudSnapshot {
   abilityCooldownRatio: number; // 0 = ready, 1 = just cast
   abilityActiveRatio: number; // >0 while active
   abilityCooldownSec: number;
+  lightAttackReady: boolean;
+  heavyAttackReady: boolean;
+  dodgeReady: boolean;
+  lightAttackCooldownSec: number;
+  heavyAttackCooldownSec: number;
+  dodgeCooldownSec: number;
   characterId: string;
   enemiesRemaining: number;
   enemiesTotal: number;
