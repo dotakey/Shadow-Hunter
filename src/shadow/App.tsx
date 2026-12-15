@@ -880,33 +880,37 @@ export function ShadowHunterApp() {
             </div>
 
             <div className="pointer-events-auto flex items-center gap-1 sm:gap-1.5 shrink-0">
-              <button
-                onClick={() => engineRef.current?.lightAttack()}
-                disabled={!hud.lightAttackReady}
-                aria-label="Light attack"
-                className={`btn-press size-10 sm:size-11 rounded-md flex flex-col items-center justify-center border text-[9px] font-bold tracking-wide ${hud.lightAttackReady ? 'chip border-line text-paper' : 'chip text-muted opacity-60'}`}
-              >
-                <span className="text-base leading-none">⚔</span>
-                <span>LIGHT</span>
-              </button>
-              <button
-                onClick={() => engineRef.current?.heavyAttack()}
-                disabled={!hud.heavyAttackReady}
-                aria-label="Heavy attack"
-                className={`btn-press size-10 sm:size-11 rounded-md flex flex-col items-center justify-center border text-[9px] font-bold tracking-wide ${hud.heavyAttackReady ? 'btn-play' : 'chip text-muted opacity-60'}`}
-              >
-                <span className="text-base leading-none">✦</span>
-                <span>{hud.heavyAttackReady ? 'HEAVY' : hud.heavyAttackCooldownSec.toFixed(1)}</span>
-              </button>
-              <button
-                onClick={() => engineRef.current?.triggerDodge()}
-                disabled={!hud.dodgeReady}
-                aria-label="Dodge"
-                className={`btn-press size-10 sm:size-11 rounded-md flex flex-col items-center justify-center border text-[9px] font-bold tracking-wide ${hud.dodgeReady ? 'chip border-line text-paper' : 'chip text-muted opacity-60'}`}
-              >
-                <span className="text-base leading-none">➜</span>
-                <span>{hud.dodgeReady ? 'DODGE' : hud.dodgeCooldownSec.toFixed(1)}</span>
-              </button>
+              {hud.alertLevel === 'alert' && (
+                <div className="flex items-center gap-1 sm:gap-1.5 animate-modal-in">
+                <button
+                  onClick={() => engineRef.current?.lightAttack()}
+                  disabled={!hud.lightAttackReady}
+                  aria-label="Light attack"
+                  className={`btn-press size-10 sm:size-11 rounded-md flex flex-col items-center justify-center border text-[9px] font-bold tracking-wide ${hud.lightAttackReady ? 'chip border-line text-paper' : 'chip text-muted opacity-60'}`}
+                >
+                  <span className="text-base leading-none">⚔</span>
+                  <span>LIGHT</span>
+                </button>
+                <button
+                  onClick={() => engineRef.current?.heavyAttack()}
+                  disabled={!hud.heavyAttackReady}
+                  aria-label="Heavy attack"
+                  className={`btn-press size-10 sm:size-11 rounded-md flex flex-col items-center justify-center border text-[9px] font-bold tracking-wide ${hud.heavyAttackReady ? 'btn-play' : 'chip text-muted opacity-60'}`}
+                >
+                  <span className="text-base leading-none">✦</span>
+                  <span>{hud.heavyAttackReady ? 'HEAVY' : hud.heavyAttackCooldownSec.toFixed(1)}</span>
+                </button>
+                <button
+                  onClick={() => engineRef.current?.triggerDodge()}
+                  disabled={!hud.dodgeReady}
+                  aria-label="Dodge"
+                  className={`btn-press size-10 sm:size-11 rounded-md flex flex-col items-center justify-center border text-[9px] font-bold tracking-wide ${hud.dodgeReady ? 'chip border-line text-paper' : 'chip text-muted opacity-60'}`}
+                >
+                  <span className="text-base leading-none">➜</span>
+                  <span>{hud.dodgeReady ? 'DODGE' : hud.dodgeCooldownSec.toFixed(1)}</span>
+                </button>
+                  </div>
+              )}
               <button
                 onClick={() => engineRef.current?.triggerAbility()}
                 disabled={!hud.abilityReady}
