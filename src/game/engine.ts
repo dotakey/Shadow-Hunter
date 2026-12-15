@@ -1,4 +1,5 @@
 import { sound } from './audio';
+import { getCanvasPixelRatio } from './canvas-sizing';
 import { BIOMES, computeCharacterStats, getCharacterById } from './data';
 import { CAMPAIGN_LEVELS } from './levels';
 import {
@@ -273,11 +274,8 @@ export class ShadowHunterEngine {
     const rect = this.canvas.parentElement?.getBoundingClientRect();
     const w = Math.max(320, Math.floor(rect?.width ?? window.innerWidth));
     const h = Math.max(320, Math.floor(rect?.height ?? window.innerHeight));
-    // Bound the backing store to roughly 4 megapixels. High-DPI mobile screens
-    // can otherwise allocate enormous canvases and trigger avoidable GPU memory pressure.
-    const requestedDpr = Math.min(2, window.devicePixelRatio || 1);
-    const pixelBudgetDpr = Math.sqrt(4_194_304 / Math.max(1, w * h));
-    const dpr = Math.min(requestedDpr, pixelBudgetDpr);
+    // Bound the backing store to roughly 4 megapixels to reduce mobile GPU memory pressure.
+    const dpr = getCanvasPixelRatio(w, h, window.devicePixelRatio || 1);
     this.canvas.width = Math.max(1, Math.floor(w * dpr));
     this.canvas.height = Math.floor(h * dpr);
     this.canvas.style.width = `${w}px`;
