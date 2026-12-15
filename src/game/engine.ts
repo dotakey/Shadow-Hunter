@@ -129,6 +129,8 @@ export class ShadowHunterEngine {
 
   private rafId: number | null = null;
   private lastTimestamp = 0;
+  private visibilitySuspended = false;
+  private wasPausedBeforeHidden = false;
   private time = 0;
   private hitstop = 0;
   private paused = false;
@@ -226,6 +228,7 @@ export class ShadowHunterEngine {
 
   private bindEvents(): void {
     window.addEventListener('resize', this.handleResize);
+    document.addEventListener('visibilitychange', this.handleVisibilityChange);
     window.addEventListener('keydown', this.handleKeyDown);
     window.addEventListener('keyup', this.handleKeyUp);
     this.canvas.addEventListener('pointerdown', this.handlePointerDown);
@@ -237,6 +240,7 @@ export class ShadowHunterEngine {
   destroy(): void {
     if (this.rafId !== null) cancelAnimationFrame(this.rafId);
     window.removeEventListener('resize', this.handleResize);
+    document.removeEventListener('visibilitychange', this.handleVisibilityChange);
     window.removeEventListener('keydown', this.handleKeyDown);
     window.removeEventListener('keyup', this.handleKeyUp);
     this.canvas.removeEventListener('pointerdown', this.handlePointerDown);
@@ -245,12 +249,36 @@ export class ShadowHunterEngine {
     window.removeEventListener('pointercancel', this.handlePointerUp);
   }
 
+  private handleVisibilityChange = (): void => {
+    if (document.hidden) {
+      if (!this.visibilitySuspended) {
+        this.wasPausedBeforeHidden = this.paused;
+        this.visibilitySuspended = true;
+      }
+      this.setPaused(true);
+      if (this.rafId !== null) {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+      }
+      return;
+    }
+
+    if (!this.visibilitySuspended) return;
+    this.visibilitySuspended = false;
+    this.setPaused(this.wasPausedBeforeHidden);
+    this.start();
+  };
+
   private handleResize = (): void => {
     const rect = this.canvas.parentElement?.getBoundingClientRect();
     const w = Math.max(320, Math.floor(rect?.width ?? window.innerWidth));
     const h = Math.max(320, Math.floor(rect?.height ?? window.innerHeight));
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    this.canvas.width = Math.floor(w * dpr);
+    // Bound the backing store to roughly 4 megapixels. High-DPI mobile screens
+    // can otherwise allocate enormous canvases and trigger avoidable GPU memory pressure.
+    const requestedDpr = Math.min(2, window.devicePixelRatio || 1);
+    const pixelBudgetDpr = Math.sqrt(4_194_304 / Math.max(1, w * h));
+    const dpr = Math.min(requestedDpr, pixelBudgetDpr);
+    this.canvas.width = Math.max(1, Math.floor(w * dpr));
     this.canvas.height = Math.floor(h * dpr);
     this.canvas.style.width = `${w}px`;
     this.canvas.style.height = `${h}px`;
