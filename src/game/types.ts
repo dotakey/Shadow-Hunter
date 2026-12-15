@@ -74,6 +74,14 @@ export interface CharacterDef {
   baseHp: number;
   baseStealth: number; // multiplier resisting enemy detection (higher = slower fill)
   baseStrikeRange: number; // tiles
+  combatStyle: 'balanced' | 'duelist' | 'striker' | 'guardian' | 'reaper' | 'juggernaut' | 'phantom' | 'ronin' | 'support' | 'tinkerer';
+  lightDamage: number;
+  heavyDamage: number;
+  attackCooldownScale: number;
+  attackRangeScale: number;
+  dodgeSpeed: number;
+  dodgeCooldown: number;
+  dodgeInvulnerability: number;
   cloakColor: string;
   cloakShadow: string;
   trimColor: string;
