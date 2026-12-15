@@ -313,21 +313,49 @@ export function drawHunterFigure(
   const hx = bodyX + Math.cos(handAngle) * 8 * scale;
   const hy = bodyY - 8 * crouch * scale + Math.sin(handAngle) * 3.5 * scale;
   if (actionTimer > 0.04) {
-    const bladeLen = (7 + actionTimer * 14) * scale;
+    const weaponScale = def.bladeStyle === 'eclipse' ? 1.34 : def.bladeStyle === 'arc' ? 1.12 : 1;
+    const bladeLen = (7 + actionTimer * 14) * scale * weaponScale;
     const bx = hx + Math.cos(facingScreenAngle) * bladeLen;
     const by = hy + Math.sin(facingScreenAngle) * bladeLen * 0.62;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
     ctx.strokeStyle = '#d9d2c5';
-    ctx.lineWidth = 1.7 * scale;
+    ctx.lineWidth = (def.bladeStyle === 'emerald' ? 3.1 : 1.7) * scale;
     ctx.beginPath();
     ctx.moveTo(hx, hy);
-    ctx.lineTo(bx, by);
+    if (def.bladeStyle === 'arc') {
+      const cx = (hx + bx) * 0.5 - Math.sin(facingScreenAngle) * 4.5 * scale;
+      const cy = (hy + by) * 0.5 + Math.cos(facingScreenAngle) * 3 * scale;
+      ctx.quadraticCurveTo(cx, cy, bx, by);
+    } else {
+      ctx.lineTo(bx, by);
+    }
     ctx.stroke();
+    if (def.bladeStyle === 'violet') {
+      const offsetX = -Math.sin(facingScreenAngle) * 4.2 * scale;
+      const offsetY = Math.cos(facingScreenAngle) * 2.6 * scale;
+      ctx.strokeStyle = def.accentGlow;
+      ctx.lineWidth = 1.4 * scale;
+      ctx.beginPath();
+      ctx.moveTo(hx + offsetX, hy + offsetY);
+      ctx.lineTo(bx + offsetX * 0.65, by + offsetY * 0.65);
+      ctx.stroke();
+    } else if (def.bladeStyle === 'eclipse') {
+      ctx.strokeStyle = def.accentGlow;
+      ctx.lineWidth = 2.2 * scale;
+      ctx.beginPath();
+      ctx.moveTo(hx + Math.cos(facingScreenAngle) * 3 * scale, hy + Math.sin(facingScreenAngle) * 1.8 * scale);
+      ctx.lineTo(bx, by);
+      ctx.stroke();
+    }
     ctx.strokeStyle = trim;
     ctx.lineWidth = 2.4 * scale;
     ctx.beginPath();
     ctx.moveTo(hx, hy);
     ctx.lineTo(hx + Math.cos(facingScreenAngle) * 2.2 * scale, hy + Math.sin(facingScreenAngle) * 1.4 * scale);
     ctx.stroke();
+    ctx.restore();
   } else if (!silhouetteOnly) {
     ctx.fillStyle = shade;
     ctx.fillRect(bodyX + 4.2 * scale, bodyY - 7 * scale, 1.6 * scale, 5.5 * scale);
@@ -1780,7 +1808,7 @@ export class IsometricRenderer {
     blocked: boolean,
     isLockedTarget: boolean
   ): void {
-    const z = cam.zoom;
+    const z = cam.zoom * (enemy.isBoss ? 1.28 : 1);
     const sp = worldToScreen(cam, enemy.x, enemy.y, 0);
     const screenAngle = Math.atan2(
       (Math.cos(enemy.facing) + Math.sin(enemy.facing)) * ISO_Y,
@@ -1887,8 +1915,10 @@ export class IsometricRenderer {
 
       const speed = Math.hypot(enemy.vx, enemy.vy);
       const moving = Math.min(1, speed / 2.2);
-      const bob = Math.abs(Math.sin(enemy.walkCycle)) * 2.6 * moving * z;
-      const stride = Math.sin(enemy.walkCycle) * 4.5 * moving * z;
+      const gaitScale = enemy.kind === 'hunter' ? 1.22 : enemy.kind === 'heavy' ? 0.72 : 1;
+      const bobHeight = enemy.kind === 'heavy' ? 3.1 : enemy.kind === 'hunter' ? 2.2 : 2.6;
+      const bob = Math.abs(Math.sin(enemy.walkCycle * gaitScale)) * bobHeight * moving * z;
+      const stride = Math.sin(enemy.walkCycle * gaitScale) * (enemy.kind === 'heavy' ? 3.1 : 4.8) * moving * z;
       const jitter = enemy.state === 'stunned' ? Math.sin(time * 52 + enemy.id) * 2 * z : 0;
 
       const bx = sp.x + jitter;
@@ -1965,8 +1995,32 @@ export class IsometricRenderer {
       const vy = hy + Math.sin(screenAngle) * 2.2 * z;
       ctx.fillStyle = visorCol;
       ctx.beginPath();
-      ctx.ellipse(vx, vy, 3.6 * z, 1.15 * z, 0, 0, Math.PI * 2);
+      ctx.ellipse(vx, vy, enemy.kind === 'sentry' ? 4.5 * z : 3.6 * z, 1.15 * z, 0, 0, Math.PI * 2);
       ctx.fill();
+
+      // Silhouette cues: sentries carry a high antenna; hunters have a forward
+      // tracking crest. These stay readable at the small scale of the game.
+      if (enemy.kind === 'sentry') {
+        ctx.strokeStyle = '#b8a78d';
+        ctx.lineWidth = 1.5 * z;
+        ctx.beginPath();
+        ctx.moveTo(bx, hy - hr + 1 * z);
+        ctx.lineTo(bx - 1.5 * z, hy - hr - 7 * z);
+        ctx.stroke();
+        ctx.fillStyle = enemy.state === 'alert' ? '#fb7185' : '#d4b483';
+        ctx.beginPath();
+        ctx.arc(bx - 1.5 * z, hy - hr - 7 * z, 1.8 * z, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (enemy.kind === 'hunter') {
+        ctx.fillStyle = '#a24b3a';
+        ctx.beginPath();
+        ctx.moveTo(bx - 4.8 * z, hy - 5.5 * z);
+        ctx.lineTo(bx, hy - 10 * z);
+        ctx.lineTo(bx + 4.8 * z, hy - 5.5 * z);
+        ctx.lineTo(bx, hy - 2.5 * z);
+        ctx.closePath();
+        ctx.fill();
+      }
     }
 
     // EMP electric stun arcs
@@ -1990,12 +2044,28 @@ export class IsometricRenderer {
     cam: CameraState,
     time: number
   ): void {
-    if (enemy.state === 'patrol' && enemy.alertMeter <= 0.04) return;
+    const damaged = enemy.health < enemy.maxHealth;
+    if (enemy.state === 'patrol' && enemy.alertMeter <= 0.04 && !damaged && !enemy.isBoss) return;
     const z = cam.zoom;
-    const topY = enemy.kind === 'heavy' ? 54 : enemy.kind === 'drone' ? 46 : 47;
+    const topY = enemy.isBoss ? 68 : enemy.kind === 'heavy' ? 54 : enemy.kind === 'drone' ? 46 : 47;
     const p = worldToScreen(cam, enemy.x, enemy.y, topY);
 
     ctx.save();
+    if (damaged || enemy.isBoss) {
+      const ratio = Math.max(0, Math.min(1, enemy.health / enemy.maxHealth));
+      const width = enemy.isBoss ? 58 : 30;
+      const barY = enemy.isBoss ? -15 : -12;
+      ctx.fillStyle = 'rgba(7, 10, 20, 0.92)';
+      ctx.fillRect(p.x - (width / 2) * z, p.y + barY * z, width * z, (enemy.isBoss ? 6 : 4.5) * z);
+      ctx.fillStyle = enemy.bossPhase === 2 ? '#f97316' : ratio > 0.5 ? '#d4b483' : '#fb7185';
+      ctx.fillRect(p.x - (width / 2 - 0.5) * z, p.y + (barY + 0.5) * z, (width - 1) * z * ratio, (enemy.isBoss ? 5 : 3.5) * z);
+    }
+    if (enemy.isBoss) {
+      ctx.font = `900 ${Math.round(9 * z)}px "Inter", system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = enemy.bossPhase === 2 ? '#fb923c' : '#fbbf24';
+      ctx.fillText(enemy.bossPhase === 2 ? 'CITADEL WARDEN · PHASE II' : 'CITADEL WARDEN', p.x, p.y - 20 * z);
+    }
     if (enemy.state === 'stunned') {
       const ratio = Math.max(0, Math.min(1, enemy.stunTimer / 3.5));
       ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';

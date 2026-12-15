@@ -74,6 +74,14 @@ export interface CharacterDef {
   baseHp: number;
   baseStealth: number; // multiplier resisting enemy detection (higher = slower fill)
   baseStrikeRange: number; // tiles
+  combatStyle: 'balanced' | 'duelist' | 'striker' | 'guardian' | 'reaper' | 'juggernaut' | 'phantom' | 'ronin' | 'support' | 'tinkerer';
+  lightDamage: number;
+  heavyDamage: number;
+  attackCooldownScale: number;
+  attackRangeScale: number;
+  dodgeSpeed: number;
+  dodgeCooldown: number;
+  dodgeInvulnerability: number;
   cloakColor: string;
   cloakShadow: string;
   trimColor: string;
@@ -98,6 +106,7 @@ export interface EnemySpawn {
   patrol: Vec2[]; // tile center waypoints
   sweepArc?: number; // extra sweep for sentry
   sweepSpeed?: number;
+  isBoss?: boolean;
 }
 
 export interface InteractiveDef {
@@ -173,6 +182,10 @@ export interface EnemyEntity {
   walkCycle: number;
   bobPhase: number;
   alive: boolean;
+  health: number;
+  maxHealth: number;
+  isBoss: boolean;
+  bossPhase: 1 | 2;
   conePoints: Vec2[];
   recastTimer: number;
 }
@@ -305,7 +318,7 @@ export interface PlayerEntity {
   invulnTimer: number;
   hurtFlash: number;
   actionTimer: number;
-  actionType: 'none' | 'strike' | 'blink' | 'ability';
+  actionType: 'none' | 'strike' | 'blink' | 'ability' | 'light' | 'heavy' | 'dodge';
   abilityActiveTimer: number;
   abilityCooldownTimer: number;
   abilityCooldownMax: number;
@@ -451,6 +464,12 @@ export interface HudSnapshot {
   abilityCooldownRatio: number; // 0 = ready, 1 = just cast
   abilityActiveRatio: number; // >0 while active
   abilityCooldownSec: number;
+  lightAttackReady: boolean;
+  heavyAttackReady: boolean;
+  dodgeReady: boolean;
+  lightAttackCooldownSec: number;
+  heavyAttackCooldownSec: number;
+  dodgeCooldownSec: number;
   characterId: string;
   enemiesRemaining: number;
   enemiesTotal: number;

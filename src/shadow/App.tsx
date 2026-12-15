@@ -87,10 +87,32 @@ export function ShadowHunterApp() {
   screenRef.current = screen;
 
   const [modal, setModal] = useState<MenuModal>(null);
+  const [devMode, setDevMode] = useState(false);
+  const [devPanelOpen, setDevPanelOpen] = useState(false);
+  const [devLevelId, setDevLevelId] = useState(1);
+  const [devGodMode, setDevGodMode] = useState(false);
   const [hud, setHud] = useState<HudSnapshot | null>(null);
   const [result, setResult] = useState<MissionResult | null>(null);
   const [toast, setToast] = useState<{ id: number; text: string; sub?: string } | null>(null);
   const toastTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const enabled = new URLSearchParams(window.location.search).get('dev') === '1';
+    setDevMode(enabled);
+    if (!enabled) return;
+    const onDevShortcut = (event: KeyboardEvent) => {
+      if (event.key === 'F2') {
+        event.preventDefault();
+        setDevPanelOpen((open) => !open);
+      }
+    };
+    window.addEventListener('keydown', onDevShortcut);
+    return () => window.removeEventListener('keydown', onDevShortcut);
+  }, []);
+
+  useEffect(() => {
+    engineRef.current?.setDeveloperInvincible(devGodMode);
+  }, [devGodMode]);
 
   // Track currently launched mission for instant restart / procedural remix / endless climb
   const activeRunRef = useRef<{
@@ -131,6 +153,24 @@ export function ShadowHunterApp() {
     },
     []
   );
+
+  const handleDeveloperUnlockAll = useCallback(() => {
+    updateSave((prev) => {
+      const upgrades = { ...prev.upgrades };
+      for (const character of CHARACTERS) {
+        upgrades[character.id] = { agility: MAX_UPGRADE_LEVEL, vitality: MAX_UPGRADE_LEVEL, stealth: MAX_UPGRADE_LEVEL };
+      }
+      return {
+        ...prev,
+        highestUnlockedLevel: CAMPAIGN_LEVELS.length,
+        unlockedCharacters: CHARACTERS.map((character) => character.id),
+        upgrades,
+        coins: Math.max(prev.coins, 99999),
+        gems: Math.max(prev.gems, 9999),
+      };
+    });
+    pushToast('Developer unlocks applied', 'All campaign missions, operatives and upgrades unlocked');
+  }, [pushToast, updateSave]);
 
   const handlePlayLevel = useCallback(
     (levelId: number, variant = false) => {
@@ -780,6 +820,25 @@ export function ShadowHunterApp() {
               </div>
             </div>
 
+            {(hud.alertLevel !== 'calm' || hud.maxDetectRatio > 0.04) && (
+              <div
+                className={`chip w-full max-w-xs px-3 py-1.5 rounded-md flex items-center gap-2 ${hud.alertLevel === 'alert' ? 'border border-danger/70' : 'border border-sand/40'}`}
+                role="status"
+                aria-live="polite"
+              >
+                <span className={`text-[10px] font-black tracking-widest shrink-0 ${hud.alertLevel === 'alert' ? 'text-danger' : 'text-sand'}`}>
+                  {hud.alertLevel === 'alert' ? 'DETECTED' : 'SUSPICIOUS'}
+                </span>
+                <div className="h-1.5 flex-1 rounded-full bg-stone-2 overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-[width] duration-150 ${hud.alertLevel === 'alert' ? 'bg-danger' : 'bg-sand'}`}
+                    style={{ width: `${Math.max(0, Math.min(1, hud.maxDetectRatio)) * 100}%` }}
+                  />
+                </div>
+                <span className="text-[10px] tabular-nums text-muted">{Math.round(Math.max(0, Math.min(1, hud.maxDetectRatio)) * 100)}%</span>
+              </div>
+            )}
+
             {hud.isTutorial && hud.tutorialHint && (
               <div className="chip px-4 py-2 rounded-md flex flex-col items-center gap-1.5 max-w-sm text-center">
                 <div className="flex items-center gap-1.5">
@@ -801,8 +860,8 @@ export function ShadowHunterApp() {
             )}
           </div>
 
-          <div className="safe-bottom px-4 flex items-end justify-between gap-3 w-full max-w-5xl mx-auto">
-            <div className="flex flex-col gap-1 items-start">
+          <div className="safe-bottom px-3 sm:px-4 flex items-end justify-between gap-2 w-full max-w-5xl mx-auto">
+            <div className="flex flex-col gap-1 items-start min-w-0">
               <div className="chip px-3 py-1.5 rounded-md flex items-center gap-3 text-sm font-semibold tabular-nums">
                 <span className="sm:hidden font-display">{hud.score.toLocaleString()}</span>
                 <span className="flex items-center gap-1 text-sand">
@@ -820,10 +879,42 @@ export function ShadowHunterApp() {
               </p>
             </div>
 
-            <button
-              onClick={() => engineRef.current?.triggerAbility()}
-              disabled={!hud.abilityReady}
-              aria-label={`Activate ${hud.abilityName}`}
+            <div className="pointer-events-auto flex items-center gap-1 sm:gap-1.5 shrink-0">
+              {hud.alertLevel === 'alert' && (
+                <div className="flex items-center gap-1 sm:gap-1.5 animate-modal-in">
+                <button
+                  onClick={() => engineRef.current?.lightAttack()}
+                  disabled={!hud.lightAttackReady}
+                  aria-label="Light attack"
+                  className={`btn-press size-10 sm:size-11 rounded-md flex flex-col items-center justify-center border text-[9px] font-bold tracking-wide ${hud.lightAttackReady ? 'chip border-line text-paper' : 'chip text-muted opacity-60'}`}
+                >
+                  <span className="text-base leading-none">⚔</span>
+                  <span>LIGHT</span>
+                </button>
+                <button
+                  onClick={() => engineRef.current?.heavyAttack()}
+                  disabled={!hud.heavyAttackReady}
+                  aria-label="Heavy attack"
+                  className={`btn-press size-10 sm:size-11 rounded-md flex flex-col items-center justify-center border text-[9px] font-bold tracking-wide ${hud.heavyAttackReady ? 'btn-play' : 'chip text-muted opacity-60'}`}
+                >
+                  <span className="text-base leading-none">✦</span>
+                  <span>{hud.heavyAttackReady ? 'HEAVY' : hud.heavyAttackCooldownSec.toFixed(1)}</span>
+                </button>
+                <button
+                  onClick={() => engineRef.current?.triggerDodge()}
+                  disabled={!hud.dodgeReady}
+                  aria-label="Dodge"
+                  className={`btn-press size-10 sm:size-11 rounded-md flex flex-col items-center justify-center border text-[9px] font-bold tracking-wide ${hud.dodgeReady ? 'chip border-line text-paper' : 'chip text-muted opacity-60'}`}
+                >
+                  <span className="text-base leading-none">➜</span>
+                  <span>{hud.dodgeReady ? 'DODGE' : hud.dodgeCooldownSec.toFixed(1)}</span>
+                </button>
+                  </div>
+              )}
+              <button
+                onClick={() => engineRef.current?.triggerAbility()}
+                disabled={!hud.abilityReady}
+                aria-label={`Activate ${hud.abilityName}`}
               className={`pointer-events-auto btn-press relative size-16 rounded-md flex flex-col items-center justify-center ${
                 hud.abilityReady ? 'btn-play' : 'chip text-muted'
               }`}
@@ -854,12 +945,72 @@ export function ShadowHunterApp() {
                   {hud.abilityCooldownSec.toFixed(1)}
                 </span>
               )}
-            </button>
+              </button>
+            </div>
           </div>
         </div>
       )}
 
 {/* ==================== MENU MODALS ==================== */}
+      {devMode && (
+        <>
+          <button
+            type="button"
+            onClick={() => setDevPanelOpen((open) => !open)}
+            className="fixed z-[60] top-3 right-3 rounded-md border border-amber-300/60 bg-slate-950/95 px-3 py-2 text-[11px] font-black tracking-widest text-amber-200 shadow-xl pointer-events-auto"
+            aria-label="Toggle developer console"
+          >
+            DEV · F2
+          </button>
+          {devPanelOpen && (
+            <section className="fixed z-[59] top-14 right-3 w-[min(340px,calc(100vw-24px))] max-h-[75dvh] overflow-y-auto rounded-lg border border-amber-300/40 bg-slate-950/95 p-4 text-slate-100 shadow-2xl pointer-events-auto">
+              <div className="flex items-center justify-between gap-3 mb-3">
+                <div>
+                  <p className="text-[10px] font-black tracking-[0.22em] text-amber-300">DEVELOPER TOOLS</p>
+                  <h2 className="font-display text-xl">Mission Control</h2>
+                </div>
+                <button type="button" onClick={() => setDevPanelOpen(false)} className="rounded border border-slate-700 px-2 py-1 text-xs">Close</button>
+              </div>
+              <label className="block text-xs text-slate-300 mb-1" htmlFor="dev-level-select">Launch any campaign mission</label>
+              <select
+                id="dev-level-select"
+                value={devLevelId}
+                onChange={(event) => setDevLevelId(Number(event.target.value))}
+                className="w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-sm mb-2"
+              >
+                {CAMPAIGN_LEVELS.map((level) => (
+                  <option key={level.id} value={level.id}>Mission {String(level.id).padStart(2, '0')} · {level.name}</option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={() => { sound.playClick(); handlePlayLevel(devLevelId, false); setDevPanelOpen(false); }}
+                className="w-full rounded-md bg-amber-300 px-3 py-2.5 text-sm font-black text-slate-950 mb-3"
+              >
+                Launch selected mission
+              </button>
+              <button
+                type="button"
+                onClick={() => setDevGodMode((enabled) => !enabled)}
+                className={`w-full rounded-md border px-3 py-2.5 text-sm font-bold mb-2 ${devGodMode ? 'border-emerald-400 bg-emerald-950 text-emerald-200' : 'border-slate-700 bg-slate-900 text-slate-200'}`}
+              >
+                {devGodMode ? '✓ Invincibility enabled' : 'Enable invincibility'}
+              </button>
+              <button
+                type="button"
+                onClick={handleDeveloperUnlockAll}
+                className="w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2.5 text-sm font-bold"
+              >
+                Unlock all missions, operatives & upgrades
+              </button>
+              <p className="mt-3 text-[10px] leading-relaxed text-slate-400">
+                Developer mode is enabled by the ?dev=1 URL parameter. F2 toggles this panel. Unlocks modify this browser's local save.
+              </p>
+            </section>
+          )}
+        </>
+      )}
+
       {screen === 'menu' && modal === 'levels' && (
         <LevelsModal
           save={save}

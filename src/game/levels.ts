@@ -614,8 +614,8 @@ export const CAMPAIGN_LEVELS: LevelDef[] = [
       name: 'Last Ward',
       subtitle: 'Final approach',
       biome: 'neon',
-      objective: 'sabotage',
-      objectiveLabel: 'Breach Citadel & Escape',
+      objective: 'eliminate',
+      objectiveLabel: 'Defeat the Citadel Warden & Escape',
       rewardCoins: 520,
       rewardGems: 32,
       parTime: 78,
@@ -625,6 +625,7 @@ export const CAMPAIGN_LEVELS: LevelDef[] = [
     [
       { kind: 'heavy', x: 4.5, y: 1.5, facing: 0, patrol: [c(2, 1), c(5, 1)] },
       { kind: 'heavy', x: 10.5, y: 1.5, facing: Math.PI, patrol: [c(12, 1), c(9, 1)] },
+      { kind: 'heavy', x: 7.5, y: 3.5, facing: Math.PI / 2, patrol: [c(7, 3)], isBoss: true },
       { kind: 'drone', x: 7.5, y: 5.5, facing: 0, patrol: [c(5, 5), c(9, 5)] },
       { kind: 'hunter', x: 2.5, y: 4.5, facing: -Math.PI / 2, patrol: [c(2, 5), c(2, 3), c(4, 3)] },
       { kind: 'hunter', x: 12.5, y: 4.5, facing: -Math.PI / 2, patrol: [c(12, 5), c(12, 3), c(10, 3)] },
