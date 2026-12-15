@@ -81,7 +81,7 @@ export interface CharacterDef {
   scarfColor: string;
   accentGlow: string;
   bladeStyle: 'cyan' | 'violet' | 'arc' | 'emerald' | 'eclipse';
-  visualStyle?: 'hooded' | 'armored' | 'recon' | 'ronin' | 'medic' | 'engineer';
+  visualStyle?: 'hooded' | 'armored' | 'recon' | 'ronin' | 'medic' | 'engineer' | 'specter' | 'brute' | 'assassin' | 'scavenger';
 }
 
 export interface CharacterUpgrade {
