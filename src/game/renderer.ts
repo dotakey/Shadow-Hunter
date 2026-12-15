@@ -138,6 +138,9 @@ export function drawHunterFigure(
   const shade = silhouetteOnly ? '#12100e' : hurtFlash > 0 ? '#ffffff' : def.cloakShadow;
   const trim = silhouetteOnly ? '#c4a574' : overdrive ? '#e6d3b0' : def.trimColor;
   const skin = '#c4a88a';
+  const visualStyle = def.visualStyle ?? 'hooded';
+  const shoulderWidth = visualStyle === 'armored' ? 10.5 : visualStyle === 'engineer' ? 9.5 : visualStyle === 'recon' ? 6.2 : 8.2;
+  const torsoBottom = visualStyle === 'ronin' ? 4 : visualStyle === 'medic' ? -2 : 1;
 
   if (!silhouetteOnly) {
     ctx.fillStyle = 'rgba(12, 10, 8, 0.48)';
@@ -190,16 +193,52 @@ export function drawHunterFigure(
   ctx.stroke();
 
   const hTorso = 20 * crouch * scale;
-  // Coat
+  // Character-specific body silhouettes: armour, fitted recon suit, split coat and utility jacket.
   ctx.fillStyle = cloth;
   ctx.beginPath();
-  ctx.moveTo(bodyX - 8.2 * scale, bodyY - 1 * scale);
-  ctx.lineTo(bodyX - 7.2 * scale, bodyY - hTorso);
-  ctx.lineTo(bodyX + 7.2 * scale, bodyY - hTorso);
-  ctx.lineTo(bodyX + 8.6 * scale, bodyY - 1 * scale);
-  ctx.quadraticCurveTo(bodyX + 1 * scale, bodyY + 3.2 * scale, bodyX - 8.2 * scale, bodyY - 1 * scale);
+  if (visualStyle === 'ronin') {
+    ctx.moveTo(bodyX - 7.2 * scale, bodyY - torsoBottom * scale);
+    ctx.lineTo(bodyX - 6.2 * scale, bodyY - hTorso);
+    ctx.lineTo(bodyX + 6.2 * scale, bodyY - hTorso);
+    ctx.lineTo(bodyX + 7.2 * scale, bodyY - torsoBottom * scale);
+    ctx.lineTo(bodyX + 3.2 * scale, bodyY + 5 * scale);
+    ctx.lineTo(bodyX, bodyY - 1 * scale);
+    ctx.lineTo(bodyX - 3.2 * scale, bodyY + 5 * scale);
+  } else if (visualStyle === 'armored') {
+    ctx.moveTo(bodyX - shoulderWidth * scale, bodyY - 5 * scale);
+    ctx.lineTo(bodyX - 8.5 * scale, bodyY - hTorso);
+    ctx.lineTo(bodyX + 8.5 * scale, bodyY - hTorso);
+    ctx.lineTo(bodyX + shoulderWidth * scale, bodyY - 5 * scale);
+    ctx.lineTo(bodyX + 6.5 * scale, bodyY + 1 * scale);
+    ctx.lineTo(bodyX - 6.5 * scale, bodyY + 1 * scale);
+  } else if (visualStyle === 'recon') {
+    ctx.moveTo(bodyX - 6 * scale, bodyY);
+    ctx.lineTo(bodyX - 5.7 * scale, bodyY - hTorso);
+    ctx.lineTo(bodyX + 5.7 * scale, bodyY - hTorso);
+    ctx.lineTo(bodyX + 6 * scale, bodyY);
+    ctx.closePath();
+  } else {
+    ctx.moveTo(bodyX - shoulderWidth * scale, bodyY - 1 * scale);
+    ctx.lineTo(bodyX - 7.2 * scale, bodyY - hTorso);
+    ctx.lineTo(bodyX + 7.2 * scale, bodyY - hTorso);
+    ctx.lineTo(bodyX + shoulderWidth * scale, bodyY - 1 * scale);
+    ctx.quadraticCurveTo(bodyX + 1 * scale, bodyY + 3.2 * scale, bodyX - shoulderWidth * scale, bodyY - 1 * scale);
+  }
   ctx.closePath();
   ctx.fill();
+
+  if (visualStyle === 'armored' || visualStyle === 'engineer') {
+    ctx.fillStyle = shade;
+    ctx.fillRect(bodyX - 10 * scale, bodyY - hTorso + 3 * scale, 5 * scale, 8 * scale);
+    ctx.fillRect(bodyX + 5 * scale, bodyY - hTorso + 3 * scale, 5 * scale, 8 * scale);
+    ctx.strokeStyle = trim;
+    ctx.lineWidth = 1.4 * scale;
+    ctx.strokeRect(bodyX - 5 * scale, bodyY - 13 * scale, 10 * scale, 7 * scale);
+  } else if (visualStyle === 'medic') {
+    ctx.fillStyle = trim;
+    ctx.fillRect(bodyX - 1.2 * scale, bodyY - 15 * scale, 2.4 * scale, 9 * scale);
+    ctx.fillRect(bodyX - 4.5 * scale, bodyY - 11.5 * scale, 9 * scale, 2.4 * scale);
+  }
 
   // Shade fold
   if (!silhouetteOnly) {
@@ -262,13 +301,38 @@ export function drawHunterFigure(
   const headY = bodyY - hTorso - 6.2 * crouch * scale;
   ctx.fillStyle = cloth;
   ctx.beginPath();
-  ctx.arc(bodyX, headY, 6.4 * scale, 0, Math.PI * 2);
+  if (visualStyle === 'armored') {
+    ctx.roundRect(bodyX - 6.8 * scale, headY - 5.5 * scale, 13.6 * scale, 13 * scale, 2.5 * scale);
+  } else if (visualStyle === 'recon') {
+    ctx.ellipse(bodyX, headY, 5.8 * scale, 7.2 * scale, 0, 0, Math.PI * 2);
+  } else if (visualStyle === 'ronin') {
+    ctx.arc(bodyX, headY + 1 * scale, 5.8 * scale, Math.PI, Math.PI * 2);
+    ctx.lineTo(bodyX + 5.8 * scale, headY + 3 * scale);
+    ctx.lineTo(bodyX - 5.8 * scale, headY + 3 * scale);
+  } else {
+    ctx.arc(bodyX, headY, 6.4 * scale, 0, Math.PI * 2);
+  }
   ctx.fill();
-  ctx.beginPath();
-  ctx.moveTo(bodyX - 6.2 * scale, headY + 1 * scale);
-  ctx.quadraticCurveTo(bodyX, headY - 11 * scale, bodyX + 6.2 * scale, headY + 1 * scale);
-  ctx.closePath();
-  ctx.fill();
+  if (visualStyle === 'ronin') {
+    ctx.fillStyle = trim;
+    ctx.beginPath();
+    ctx.moveTo(bodyX - 8 * scale, headY - 3 * scale);
+    ctx.lineTo(bodyX, headY - 10 * scale);
+    ctx.lineTo(bodyX + 8 * scale, headY - 3 * scale);
+    ctx.closePath();
+    ctx.fill();
+  } else if (visualStyle === 'engineer') {
+    ctx.fillStyle = shade;
+    ctx.fillRect(bodyX - 8 * scale, headY - 7 * scale, 16 * scale, 3 * scale);
+    ctx.fillRect(bodyX - 5 * scale, headY - 10 * scale, 10 * scale, 4 * scale);
+  } else if (visualStyle === 'medic') {
+    ctx.fillStyle = trim;
+    ctx.fillRect(bodyX - 5 * scale, headY - 9 * scale, 10 * scale, 3 * scale);
+  } else if (visualStyle === 'armored') {
+    ctx.strokeStyle = trim;
+    ctx.lineWidth = 1.6 * scale;
+    ctx.strokeRect(bodyX - 6.8 * scale, headY - 5.5 * scale, 13.6 * scale, 13 * scale);
+  }
 
   if (!silhouetteOnly) {
     const faceShiftX = Math.cos(facingScreenAngle) * 2.6 * scale;
