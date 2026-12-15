@@ -390,7 +390,7 @@ export interface SaveData {
   unlockedCharacters: string[];
   selectedCharacter: string;
   upgrades: Record<string, CharacterUpgrade>;
-  highestUnlockedLevel: number; // 1..12
+  highestUnlockedLevel: number; // 1..18
   tutorialCompleted: boolean;
   levelProgress: Record<number, LevelProgress>;
   dailyStreak: number; // 0..6 next index
