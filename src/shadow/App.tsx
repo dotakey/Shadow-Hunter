@@ -801,8 +801,8 @@ export function ShadowHunterApp() {
             )}
           </div>
 
-          <div className="safe-bottom px-4 flex items-end justify-between gap-3 w-full max-w-5xl mx-auto">
-            <div className="flex flex-col gap-1 items-start">
+          <div className="safe-bottom px-3 sm:px-4 flex items-end justify-between gap-2 w-full max-w-5xl mx-auto">
+            <div className="flex flex-col gap-1 items-start min-w-0">
               <div className="chip px-3 py-1.5 rounded-md flex items-center gap-3 text-sm font-semibold tabular-nums">
                 <span className="sm:hidden font-display">{hud.score.toLocaleString()}</span>
                 <span className="flex items-center gap-1 text-sand">
@@ -820,10 +820,38 @@ export function ShadowHunterApp() {
               </p>
             </div>
 
-            <button
-              onClick={() => engineRef.current?.triggerAbility()}
-              disabled={!hud.abilityReady}
-              aria-label={`Activate ${hud.abilityName}`}
+            <div className="pointer-events-auto flex items-center gap-1 sm:gap-1.5 shrink-0">
+              <button
+                onClick={() => engineRef.current?.lightAttack()}
+                disabled={!hud.lightAttackReady}
+                aria-label="Light attack"
+                className={`btn-press size-10 sm:size-11 rounded-md flex flex-col items-center justify-center border text-[9px] font-bold tracking-wide ${hud.lightAttackReady ? 'chip border-line text-paper' : 'chip text-muted opacity-60'}`}
+              >
+                <span className="text-base leading-none">⚔</span>
+                <span>LIGHT</span>
+              </button>
+              <button
+                onClick={() => engineRef.current?.heavyAttack()}
+                disabled={!hud.heavyAttackReady}
+                aria-label="Heavy attack"
+                className={`btn-press size-10 sm:size-11 rounded-md flex flex-col items-center justify-center border text-[9px] font-bold tracking-wide ${hud.heavyAttackReady ? 'btn-play' : 'chip text-muted opacity-60'}`}
+              >
+                <span className="text-base leading-none">✦</span>
+                <span>{hud.heavyAttackReady ? 'HEAVY' : hud.heavyAttackCooldownSec.toFixed(1)}</span>
+              </button>
+              <button
+                onClick={() => engineRef.current?.triggerDodge()}
+                disabled={!hud.dodgeReady}
+                aria-label="Dodge"
+                className={`btn-press size-10 sm:size-11 rounded-md flex flex-col items-center justify-center border text-[9px] font-bold tracking-wide ${hud.dodgeReady ? 'chip border-line text-paper' : 'chip text-muted opacity-60'}`}
+              >
+                <span className="text-base leading-none">➜</span>
+                <span>{hud.dodgeReady ? 'DODGE' : hud.dodgeCooldownSec.toFixed(1)}</span>
+              </button>
+              <button
+                onClick={() => engineRef.current?.triggerAbility()}
+                disabled={!hud.abilityReady}
+                aria-label={`Activate ${hud.abilityName}`}
               className={`pointer-events-auto btn-press relative size-16 rounded-md flex flex-col items-center justify-center ${
                 hud.abilityReady ? 'btn-play' : 'chip text-muted'
               }`}
@@ -854,7 +882,8 @@ export function ShadowHunterApp() {
                   {hud.abilityCooldownSec.toFixed(1)}
                 </span>
               )}
-            </button>
+              </button>
+            </div>
           </div>
         </div>
       )}
