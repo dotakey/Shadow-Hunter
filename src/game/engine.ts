@@ -1,6 +1,7 @@
 import { sound } from './audio';
 import { getCanvasPixelRatio } from './canvas-sizing';
 import { BIOMES, computeCharacterStats, getCharacterById } from './data';
+import { getEnemyMaxHealth, getMeleeAttackProfile, isWithinAttackArc, MeleeAttackKind } from './combat';
 import { CAMPAIGN_LEVELS } from './levels';
 import {
   buildDoorMap,
@@ -601,8 +602,8 @@ export class ShadowHunterEngine {
         walkCycle: 0,
         bobPhase: idx * 1.4,
         alive: true,
-        health: sp.kind === 'heavy' ? 4 : sp.kind === 'hunter' || sp.kind === 'sentry' ? 2 : 1,
-        maxHealth: sp.kind === 'heavy' ? 4 : sp.kind === 'hunter' || sp.kind === 'sentry' ? 2 : 1,
+        health: getEnemyMaxHealth(sp.kind),
+        maxHealth: getEnemyMaxHealth(sp.kind),
         conePoints: cone,
         recastTimer: 0,
       };
@@ -627,8 +628,8 @@ export class ShadowHunterEngine {
     if (cooldown > 0) return;
 
     const p = this.player;
-    const range = p.strikeRange + (kind === 'heavy' ? 0.58 : 0.28);
-    const arc = kind === 'heavy' ? 1.32 : 0.92;
+    const profile = getMeleeAttackProfile(kind);
+    const range = p.strikeRange + profile.rangeBonus;
     let target: EnemyEntity | null = null;
     let targetDistance = range;
     for (const enemy of this.enemies) {
@@ -638,7 +639,7 @@ export class ShadowHunterEngine {
       const distance = Math.hypot(dx, dy);
       if (distance > range || distance >= targetDistance) continue;
       const angle = Math.atan2(dy, dx);
-      if (Math.abs(normalizeAngle(angle - p.facing)) > arc) continue;
+      if (!isWithinAttackArc(p.facing, angle, profile.halfAngle)) continue;
       if (!hasLineOfSight(this.nav, p.x, p.y, enemy.x, enemy.y)) continue;
       target = enemy;
       targetDistance = distance;
@@ -649,9 +650,8 @@ export class ShadowHunterEngine {
     if (target) {
       const angle = Math.atan2(target.y - p.y, target.x - p.x);
       p.facing = angle;
-      const damage = kind === 'light' ? 1 : 2;
-      target.health = Math.max(0, target.health - damage);
-      const push = kind === 'light' ? 0.22 : 0.52;
+      target.health = Math.max(0, target.health - profile.damage);
+      const push = profile.knockback;
       this.moveCircleWithCollision(target, Math.cos(angle) * push, Math.sin(angle) * push, target.kind === 'heavy' ? 0.31 : 0.26);
       target.state = 'stunned';
       target.stunTimer = kind === 'light' ? 0.28 : 0.62;
@@ -673,8 +673,8 @@ export class ShadowHunterEngine {
       sound.playTapMove();
     }
 
-    if (kind === 'light') this.lightAttackCooldown = 0.34;
-    else this.heavyAttackCooldown = 0.82;
+    if (kind === 'light') this.lightAttackCooldown = profile.cooldown;
+    else this.heavyAttackCooldown = profile.cooldown;
     this.emitHud();
   }
 
