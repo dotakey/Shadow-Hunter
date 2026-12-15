@@ -820,6 +820,25 @@ export function ShadowHunterApp() {
               </div>
             </div>
 
+            {(hud.alertLevel !== 'calm' || hud.maxDetectRatio > 0.04) && (
+              <div
+                className={`chip w-full max-w-xs px-3 py-1.5 rounded-md flex items-center gap-2 ${hud.alertLevel === 'alert' ? 'border border-danger/70' : 'border border-sand/40'}`}
+                role="status"
+                aria-live="polite"
+              >
+                <span className={`text-[10px] font-black tracking-widest shrink-0 ${hud.alertLevel === 'alert' ? 'text-danger' : 'text-sand'}`}>
+                  {hud.alertLevel === 'alert' ? 'DETECTED' : 'SUSPICIOUS'}
+                </span>
+                <div className="h-1.5 flex-1 rounded-full bg-stone-2 overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-[width] duration-150 ${hud.alertLevel === 'alert' ? 'bg-danger' : 'bg-sand'}`}
+                    style={{ width: `${Math.max(0, Math.min(1, hud.maxDetectRatio)) * 100}%` }}
+                  />
+                </div>
+                <span className="text-[10px] tabular-nums text-muted">{Math.round(Math.max(0, Math.min(1, hud.maxDetectRatio)) * 100)}%</span>
+              </div>
+            )}
+
             {hud.isTutorial && hud.tutorialHint && (
               <div className="chip px-4 py-2 rounded-md flex flex-col items-center gap-1.5 max-w-sm text-center">
                 <div className="flex items-center gap-1.5">
