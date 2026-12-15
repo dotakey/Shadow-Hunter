@@ -113,6 +113,11 @@ const ENEMY_SPECS: Record<
   },
 };
 
+function difficultyForLevel(levelId: number, endlessFloor: number): number {
+  const progression = levelId >= 100 ? Math.max(1, endlessFloor) : levelId;
+  return 1.12 + Math.min(11, Math.max(0, progression - 1)) * 0.035;
+}
+
 export interface EngineCallbacks {
   onHudUpdate: (snapshot: HudSnapshot) => void;
   onMissionEnd: (result: MissionResult) => void;
@@ -467,6 +472,11 @@ export class ShadowHunterEngine {
   ): void {
     this.level = level;
     this.endlessFloor = endlessFloor;
+    const progression = level.id >= 100 ? Math.max(1, endlessFloor) : level.id;
+    // Keep the tutorial forgiving, then steadily raise enemy pressure across the campaign.
+    const difficulty = level.isTutorial
+      ? 1
+      : 1.12 + Math.min(11, Math.max(0, progression - 1)) * 0.035;
     this.character = getCharacterById(characterId);
     const stats = computeCharacterStats(this.character, upgrade);
 
@@ -565,11 +575,11 @@ export class ShadowHunterEngine {
         state: 'patrol',
         stateTimer: 0,
         alertMeter: 0,
-        visionRange: cfg.visionRange,
-        visionAngle: cfg.visionAngle,
-        detectRate: level.isTutorial ? cfg.detectRate * 0.56 : cfg.detectRate,
-        moveSpeed: level.isTutorial ? cfg.moveSpeed * 0.78 : cfg.moveSpeed,
-        chaseSpeed: cfg.chaseSpeed,
+        visionRange: cfg.visionRange * (level.isTutorial ? 1 : difficulty),
+        visionAngle: cfg.visionAngle * (level.isTutorial ? 1 : Math.min(1.18, 1.06 + (difficulty - 1) * 0.45)),
+        detectRate: level.isTutorial ? cfg.detectRate * 0.56 : cfg.detectRate * difficulty * 1.08,
+        moveSpeed: level.isTutorial ? cfg.moveSpeed * 0.78 : cfg.moveSpeed * (1.06 + (difficulty - 1) * 0.35),
+        chaseSpeed: cfg.chaseSpeed * (level.isTutorial ? 1 : 1.1 + (difficulty - 1) * 0.5),
         patrol: sp.patrol.map((p) => ({ ...p })),
         patrolIndex: sp.patrol.length > 1 ? 1 : 0,
         patrolWait: 0,
@@ -1224,7 +1234,7 @@ export class ShadowHunterEngine {
           }
           if (e.fireCooldown <= 0) {
             this.fireEnemyProjectile(e, angleTo);
-            e.fireCooldown = ENEMY_SPECS[e.kind].fireRate;
+            e.fireCooldown = ENEMY_SPECS[e.kind].fireRate / (this.level.isTutorial ? 1 : difficultyForLevel(this.level.id, this.endlessFloor));
             e.fireTelegraph = 0;
           }
         } else {
