@@ -1,7 +1,7 @@
 import { sound } from './audio';
 import { getCanvasPixelRatio } from './canvas-sizing';
 import { BIOMES, computeCharacterStats, getCharacterById } from './data';
-import { getEnemyMaxHealth, getMeleeAttackProfile, isWithinAttackArc } from './combat';
+import { getCharacterMeleeProfile, getEnemyMaxHealth, isWithinAttackArc } from './combat';
 import { CAMPAIGN_LEVELS } from './levels';
 import {
   buildDoorMap,
@@ -628,7 +628,7 @@ export class ShadowHunterEngine {
     if (cooldown > 0) return;
 
     const p = this.player;
-    const profile = getMeleeAttackProfile(kind);
+    const profile = getCharacterMeleeProfile(kind, this.character);
     const range = p.strikeRange + profile.rangeBonus;
     let target: EnemyEntity | null = null;
     let targetDistance = range;
@@ -690,11 +690,11 @@ export class ShadowHunterEngine {
     if (dx === 0 && dy === 0) { dx = Math.cos(p.facing); dy = Math.sin(p.facing); }
     const direction = screenDirToWorld(dx, dy);
     const length = Math.hypot(direction.x, direction.y) || 1;
-    this.dodgeVx = (direction.x / length) * 10.5;
-    this.dodgeVy = (direction.y / length) * 10.5;
+    this.dodgeVx = (direction.x / length) * this.character.dodgeSpeed;
+    this.dodgeVy = (direction.y / length) * this.character.dodgeSpeed;
     this.dodgeTimer = 0.19;
-    this.dodgeCooldown = 1.15;
-    p.invulnTimer = Math.max(p.invulnTimer, 0.34);
+    this.dodgeCooldown = this.character.dodgeCooldown;
+    p.invulnTimer = Math.max(p.invulnTimer, this.character.dodgeInvulnerability);
     p.actionType = 'dodge';
     p.actionTimer = 0.2;
     p.facing = Math.atan2(this.dodgeVy, this.dodgeVx);
