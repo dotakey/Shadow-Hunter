@@ -2019,7 +2019,7 @@ export class IsometricRenderer {
     time: number
   ): void {
     const damaged = enemy.health < enemy.maxHealth;
-    if (enemy.state === 'patrol' && enemy.alertMeter <= 0.04 && !damaged) return;
+    if (enemy.state === 'patrol' && enemy.alertMeter <= 0.04 && !damaged && !enemy.isBoss) return;
     const z = cam.zoom;
     const topY = enemy.isBoss ? 68 : enemy.kind === 'heavy' ? 54 : enemy.kind === 'drone' ? 46 : 47;
     const p = worldToScreen(cam, enemy.x, enemy.y, topY);
