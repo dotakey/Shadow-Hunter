@@ -136,6 +136,7 @@ export class ShadowHunterEngine {
   private time = 0;
   private hitstop = 0;
   private paused = false;
+  private developerInvincible = false;
   private ended = false;
   private isAttractMode = true;
   private hudEmitTimer = 0;
@@ -427,6 +428,10 @@ export class ShadowHunterEngine {
     if (this.rafId !== null) return;
     this.lastTimestamp = performance.now();
     this.rafId = requestAnimationFrame(this.loop);
+  }
+
+  setDeveloperInvincible(enabled: boolean): void {
+    this.developerInvincible = enabled;
   }
 
   setPaused(paused: boolean): void {
@@ -1714,7 +1719,7 @@ export class ShadowHunterEngine {
 
   private damagePlayer(x: number, y: number): void {
     const p = this.player;
-    if (p.invulnTimer > 0 || this.ended || this.isAttractMode) return;
+    if (this.developerInvincible || p.invulnTimer > 0 || this.ended || this.isAttractMode) return;
     p.hp = Math.max(0, p.hp - 1);
     this.damageTaken++;
     p.invulnTimer = 0.95;
