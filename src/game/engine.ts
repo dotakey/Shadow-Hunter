@@ -1,7 +1,7 @@
 import { sound } from './audio';
 import { getCanvasPixelRatio } from './canvas-sizing';
 import { BIOMES, computeCharacterStats, getCharacterById } from './data';
-import { getEnemyMaxHealth, getMeleeAttackProfile, isWithinAttackArc, MeleeAttackKind } from './combat';
+import { getEnemyMaxHealth, getMeleeAttackProfile, isWithinAttackArc } from './combat';
 import { CAMPAIGN_LEVELS } from './levels';
 import {
   buildDoorMap,
