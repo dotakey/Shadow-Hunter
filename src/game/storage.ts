@@ -136,7 +136,7 @@ export function getTotalStars(data: SaveData): number {
   let sum = 0;
   for (const [k, v] of Object.entries(data.levelProgress)) {
     const id = Number(k);
-    if (id >= 1 && id <= 12) {
+    if (id >= 1 && id <= 18) {
       sum += v.stars;
     }
   }
