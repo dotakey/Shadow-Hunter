@@ -313,21 +313,49 @@ export function drawHunterFigure(
   const hx = bodyX + Math.cos(handAngle) * 8 * scale;
   const hy = bodyY - 8 * crouch * scale + Math.sin(handAngle) * 3.5 * scale;
   if (actionTimer > 0.04) {
-    const bladeLen = (7 + actionTimer * 14) * scale;
+    const weaponScale = def.bladeStyle === 'eclipse' ? 1.34 : def.bladeStyle === 'arc' ? 1.12 : 1;
+    const bladeLen = (7 + actionTimer * 14) * scale * weaponScale;
     const bx = hx + Math.cos(facingScreenAngle) * bladeLen;
     const by = hy + Math.sin(facingScreenAngle) * bladeLen * 0.62;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
     ctx.strokeStyle = '#d9d2c5';
-    ctx.lineWidth = 1.7 * scale;
+    ctx.lineWidth = (def.bladeStyle === 'emerald' ? 3.1 : 1.7) * scale;
     ctx.beginPath();
     ctx.moveTo(hx, hy);
-    ctx.lineTo(bx, by);
+    if (def.bladeStyle === 'arc') {
+      const cx = (hx + bx) * 0.5 - Math.sin(facingScreenAngle) * 4.5 * scale;
+      const cy = (hy + by) * 0.5 + Math.cos(facingScreenAngle) * 3 * scale;
+      ctx.quadraticCurveTo(cx, cy, bx, by);
+    } else {
+      ctx.lineTo(bx, by);
+    }
     ctx.stroke();
+    if (def.bladeStyle === 'violet') {
+      const offsetX = -Math.sin(facingScreenAngle) * 4.2 * scale;
+      const offsetY = Math.cos(facingScreenAngle) * 2.6 * scale;
+      ctx.strokeStyle = def.accentGlow;
+      ctx.lineWidth = 1.4 * scale;
+      ctx.beginPath();
+      ctx.moveTo(hx + offsetX, hy + offsetY);
+      ctx.lineTo(bx + offsetX * 0.65, by + offsetY * 0.65);
+      ctx.stroke();
+    } else if (def.bladeStyle === 'eclipse') {
+      ctx.strokeStyle = def.accentGlow;
+      ctx.lineWidth = 2.2 * scale;
+      ctx.beginPath();
+      ctx.moveTo(hx + Math.cos(facingScreenAngle) * 3 * scale, hy + Math.sin(facingScreenAngle) * 1.8 * scale);
+      ctx.lineTo(bx, by);
+      ctx.stroke();
+    }
     ctx.strokeStyle = trim;
     ctx.lineWidth = 2.4 * scale;
     ctx.beginPath();
     ctx.moveTo(hx, hy);
     ctx.lineTo(hx + Math.cos(facingScreenAngle) * 2.2 * scale, hy + Math.sin(facingScreenAngle) * 1.4 * scale);
     ctx.stroke();
+    ctx.restore();
   } else if (!silhouetteOnly) {
     ctx.fillStyle = shade;
     ctx.fillRect(bodyX + 4.2 * scale, bodyY - 7 * scale, 1.6 * scale, 5.5 * scale);
