@@ -140,6 +140,12 @@ export class ShadowHunterEngine {
   private hudEmitTimer = 0;
   private lockedDoorMsgTimer = 0;
   private shieldBounceTimer = 0;
+  private lightAttackCooldown = 0;
+  private heavyAttackCooldown = 0;
+  private dodgeCooldown = 0;
+  private dodgeTimer = 0;
+  private dodgeVx = 0;
+  private dodgeVy = 0;
   private afterimageTimer = 0;
   private attractTimer = 0;
 
@@ -317,6 +323,12 @@ export class ShadowHunterEngine {
       this.callbacks.onQuickRestart();
     } else if ((k === ' ' || k === 'shift') && !this.paused && !this.ended) {
       this.triggerAbility();
+    } else if (k === 'j' && !this.paused && !this.ended) {
+      this.lightAttack();
+    } else if (k === 'k' && !this.paused && !this.ended) {
+      this.heavyAttack();
+    } else if ((k === 'l' || k === 'x') && !this.paused && !this.ended) {
+      this.triggerDodge();
     }
   };
 
@@ -474,6 +486,10 @@ export class ShadowHunterEngine {
     this.renderer.invalidateCache();
     this.hitstop = 0;
     this.shakeMag = 0;
+    this.lightAttackCooldown = 0;
+    this.heavyAttackCooldown = 0;
+    this.dodgeCooldown = 0;
+    this.dodgeTimer = 0;
     this.blinkTimer = 0;
     this.score = 0;
     this.combo = 0;
@@ -585,6 +601,8 @@ export class ShadowHunterEngine {
         walkCycle: 0,
         bobPhase: idx * 1.4,
         alive: true,
+        health: sp.kind === 'heavy' ? 4 : sp.kind === 'hunter' || sp.kind === 'sentry' ? 2 : 1,
+        maxHealth: sp.kind === 'heavy' ? 4 : sp.kind === 'hunter' || sp.kind === 'sentry' ? 2 : 1,
         conePoints: cone,
         recastTimer: 0,
       };
@@ -593,6 +611,100 @@ export class ShadowHunterEngine {
     this.totalEnemies = this.enemies.length;
     this.camera.x = this.player.x;
     this.camera.y = this.player.y;
+  }
+
+  lightAttack(): void {
+    this.performMeleeAttack('light');
+  }
+
+  heavyAttack(): void {
+    this.performMeleeAttack('heavy');
+  }
+
+  private performMeleeAttack(kind: 'light' | 'heavy'): void {
+    if (this.isAttractMode || this.paused || this.ended || this.dodgeTimer > 0) return;
+    const cooldown = kind === 'light' ? this.lightAttackCooldown : this.heavyAttackCooldown;
+    if (cooldown > 0) return;
+
+    const p = this.player;
+    const range = p.strikeRange + (kind === 'heavy' ? 0.58 : 0.28);
+    const arc = kind === 'heavy' ? 1.32 : 0.92;
+    let target: EnemyEntity | null = null;
+    let targetDistance = range;
+    for (const enemy of this.enemies) {
+      if (!enemy.alive) continue;
+      const dx = enemy.x - p.x;
+      const dy = enemy.y - p.y;
+      const distance = Math.hypot(dx, dy);
+      if (distance > range || distance >= targetDistance) continue;
+      const angle = Math.atan2(dy, dx);
+      if (Math.abs(normalizeAngle(angle - p.facing)) > arc) continue;
+      if (!hasLineOfSight(this.nav, p.x, p.y, enemy.x, enemy.y)) continue;
+      target = enemy;
+      targetDistance = distance;
+    }
+
+    p.actionType = kind;
+    p.actionTimer = kind === 'light' ? 0.22 : 0.38;
+    if (target) {
+      const angle = Math.atan2(target.y - p.y, target.x - p.x);
+      p.facing = angle;
+      const damage = kind === 'light' ? 1 : 2;
+      target.health = Math.max(0, target.health - damage);
+      const push = kind === 'light' ? 0.22 : 0.52;
+      this.moveCircleWithCollision(target, Math.cos(angle) * push, Math.sin(angle) * push, target.kind === 'heavy' ? 0.31 : 0.26);
+      target.state = 'stunned';
+      target.stunTimer = kind === 'light' ? 0.28 : 0.62;
+      target.alertMeter = Math.max(target.alertMeter, 0.35);
+      target.fireTelegraph = 0;
+      target.vx = 0;
+      target.vy = 0;
+      this.pools.spawnSlash(target.x, target.y, angle, kind === 'heavy' ? '#fbbf24' : this.character.trimColor, this.character.scarfColor, kind === 'heavy' ? 1.28 : 0.82);
+      this.pools.spawnBurst(target.x, target.y, kind === 'heavy' ? '#fbbf24' : this.character.accentGlow, '#ffffff', kind === 'heavy' ? 12 : 7, 'spark', 1.4, kind === 'heavy' ? 4.6 : 3.2);
+      sound.playTakedown(kind === 'heavy' ? 2 : 1, false);
+      this.hitstop = kind === 'heavy' ? 0.045 : 0.025;
+      this.addShake(kind === 'heavy' ? 6.5 : 3.2);
+      if (target.health <= 0) this.executeTakedown(target, false, false, kind);
+      else this.pools.spawnText(target.x, target.y, kind === 'heavy' ? 'HEAVY HIT' : 'HIT', kind === 'heavy' ? '#fbbf24' : '#e6d3b0', 0.9);
+    } else {
+      const fx = p.x + Math.cos(p.facing) * (range * 0.72);
+      const fy = p.y + Math.sin(p.facing) * (range * 0.72);
+      this.pools.spawnSlash(fx, fy, p.facing, this.character.trimColor, this.character.scarfColor, kind === 'heavy' ? 1.15 : 0.72);
+      sound.playTapMove();
+    }
+
+    if (kind === 'light') this.lightAttackCooldown = 0.34;
+    else this.heavyAttackCooldown = 0.82;
+    this.emitHud();
+  }
+
+  triggerDodge(): void {
+    if (this.isAttractMode || this.paused || this.ended || this.dodgeCooldown > 0 || this.dodgeTimer > 0) return;
+    const p = this.player;
+    let dx = 0;
+    let dy = 0;
+    if (this.keys.has('w') || this.keys.has('arrowup')) dy -= 1;
+    if (this.keys.has('s') || this.keys.has('arrowdown')) dy += 1;
+    if (this.keys.has('a') || this.keys.has('arrowleft')) dx -= 1;
+    if (this.keys.has('d') || this.keys.has('arrowright')) dx += 1;
+    if (dx === 0 && dy === 0) { dx = Math.cos(p.facing); dy = Math.sin(p.facing); }
+    const direction = screenDirToWorld(dx, dy);
+    const length = Math.hypot(direction.x, direction.y) || 1;
+    this.dodgeVx = (direction.x / length) * 10.5;
+    this.dodgeVy = (direction.y / length) * 10.5;
+    this.dodgeTimer = 0.19;
+    this.dodgeCooldown = 1.15;
+    p.invulnTimer = Math.max(p.invulnTimer, 0.34);
+    p.actionType = 'dodge';
+    p.actionTimer = 0.2;
+    p.facing = Math.atan2(this.dodgeVy, this.dodgeVx);
+    p.path = [];
+    p.moveTarget = null;
+    p.lockedEnemyId = null;
+    sound.playAbility('blink');
+    this.pools.spawnRing(p.x, p.y, 0.82, this.character.accentGlow, 0.3, 2.4);
+    this.addShake(2.2);
+    this.emitHud();
   }
 
   triggerAbility(): void {
@@ -815,6 +927,10 @@ export class ShadowHunterEngine {
     p.invulnTimer = Math.max(0, p.invulnTimer - dt);
     p.hurtFlash = Math.max(0, p.hurtFlash - dt * 3.4);
     p.actionTimer = Math.max(0, p.actionTimer - dt);
+    this.lightAttackCooldown = Math.max(0, this.lightAttackCooldown - dt);
+    this.heavyAttackCooldown = Math.max(0, this.heavyAttackCooldown - dt);
+    this.dodgeCooldown = Math.max(0, this.dodgeCooldown - dt);
+    this.dodgeTimer = Math.max(0, this.dodgeTimer - dt);
     p.abilityActiveTimer = Math.max(0, p.abilityActiveTimer - dt);
     p.abilityCooldownTimer = Math.max(0, p.abilityCooldownTimer - dt);
 
@@ -854,7 +970,15 @@ export class ShadowHunterEngine {
     const speedMult = isOverdrive ? 1.48 : isCloak ? 1.24 : this.isAttractMode ? 0.72 : 1;
     const moveSpeed = p.speed * speedMult;
 
-    if (this.blinkTimer > 0) {
+    if (this.dodgeTimer > 0) {
+      p.vx = this.dodgeVx;
+      p.vy = this.dodgeVy;
+      this.afterimageTimer -= dt;
+      if (this.afterimageTimer <= 0) {
+        this.afterimageTimer = 0.035;
+        this.pools.spawnAfterimage(p.x, p.y, p.facing, this.character.accentGlow, 0.32);
+      }
+    } else if (this.blinkTimer > 0) {
       this.blinkTimer -= dt;
       p.vx = this.blinkVx;
       p.vy = this.blinkVy;
@@ -1455,7 +1579,7 @@ export class ShadowHunterEngine {
     }
   }
 
-  private executeTakedown(e: EnemyEntity, overdrive: boolean): void {
+  private executeTakedown(e: EnemyEntity, overdrive: boolean, snapToTarget = true, action: 'light' | 'heavy' | null = null): void {
     const p = this.player;
     const startX = p.x;
     const startY = p.y;
@@ -1475,12 +1599,14 @@ export class ShadowHunterEngine {
     }
 
     // Crisp kinetic snap right into target tile
-    p.x = e.x;
-    p.y = e.y;
-    this.resolveCollisions(p, 0.27);
+    if (snapToTarget) {
+      p.x = e.x;
+      p.y = e.y;
+      this.resolveCollisions(p, 0.27);
+    }
     p.facing = angle;
-    p.actionTimer = 0.26;
-    p.actionType = 'strike';
+    p.actionTimer = action === 'heavy' ? 0.38 : action === 'light' ? 0.22 : 0.26;
+    p.actionType = action ?? 'strike';
     p.invulnTimer = Math.max(p.invulnTimer, 0.36);
     if (p.lockedEnemyId === e.id) {
       p.lockedEnemyId = null;
@@ -1991,6 +2117,12 @@ export class ShadowHunterEngine {
           ? this.player.abilityActiveTimer / this.player.abilityDurationMax
           : 0,
       abilityCooldownSec: Math.ceil(this.player.abilityCooldownTimer * 10) / 10,
+      lightAttackReady: this.lightAttackCooldown <= 0,
+      heavyAttackReady: this.heavyAttackCooldown <= 0,
+      dodgeReady: this.dodgeCooldown <= 0,
+      lightAttackCooldownSec: Math.ceil(this.lightAttackCooldown * 10) / 10,
+      heavyAttackCooldownSec: Math.ceil(this.heavyAttackCooldown * 10) / 10,
+      dodgeCooldownSec: Math.ceil(this.dodgeCooldown * 10) / 10,
       characterId: this.character.id,
       enemiesRemaining: alive,
       enemiesTotal: this.totalEnemies,
